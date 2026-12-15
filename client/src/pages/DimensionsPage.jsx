@@ -30,7 +30,7 @@ function DimensionsPage() {
       desc: "Learn what debugging, mistakes, and unexpected failures reveal about software.",
     },
     {
-      name: "communication",
+      name: "professional-communication",
       label: "Professional Communication",
       desc: "Improve technical writing, articulation, and engineering communication.",
     },

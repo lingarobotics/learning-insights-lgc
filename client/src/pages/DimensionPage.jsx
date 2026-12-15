@@ -120,7 +120,7 @@ const dimensionInfo = {
       "Failures often reveal more about how systems work than successful execution ever can.",
   },
 
-  communication: {
+  "professional-communication": {
     title: "Professional Communication",
     desc: "Improve technical writing, articulation, and engineering communication.",
 
