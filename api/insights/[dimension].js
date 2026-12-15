@@ -18,10 +18,8 @@ export default function handler(req, res) {
     console.log("DIR PATH:", dirPath);
 
     if (!fs.existsSync(dirPath)) {
-      return res.status(500).json({
-        error: "Insights directory not found",
-        path: dirPath,
-      });
+      // Return empty array for dimensions without insights yet
+      return res.status(200).json([]);
     }
 
     const files = fs
