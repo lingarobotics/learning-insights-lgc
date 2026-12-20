@@ -1,4 +1,8 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+
+import PageShell from "../components/SiteChrome";
+import Reveal from "../components/Reveal";
+import { dimensionMeta, dimensionOrder } from "../dimensionMeta";
 
 const dimensionInfo = {
 
@@ -290,117 +294,197 @@ const dimensionInfo = {
 
 };
 
-
 function DimensionPage() {
   const { name } = useParams();
-  const navigate = useNavigate();
 
   const dimension = dimensionInfo[name];
 
   if (!dimension) {
     return (
-      <div className="app-container">
-        Dimension not found
-      </div>
+      <PageShell className="lwl-dimension">
+        <section className="lwl-page-hero">
+          <div className="lwl-container">
+            <p className="lwl-label">404</p>
+            <h1 className="lwl-page-title">Dimension not found</h1>
+            <p className="lwl-lede">
+              This dimension does not exist in the index.
+            </p>
+            <div className="lwl-hero-actions">
+              <Link to="/dimensions" className="lwl-btn lwl-btn-primary">
+                <span aria-hidden="true">&larr;</span> Back To Dimensions
+              </Link>
+            </div>
+          </div>
+        </section>
+      </PageShell>
     );
   }
 
+  const meta = dimensionMeta[name];
+  const position = dimensionOrder.indexOf(name);
+  const previous = position > 0 ? dimensionOrder[position - 1] : null;
+  const next =
+    position >= 0 && position < dimensionOrder.length - 1
+      ? dimensionOrder[position + 1]
+      : null;
+
   return (
-    <div className="app-container">
+    <PageShell className="lwl-dimension">
 
       {/* HERO */}
-      <div className="dimension-hero">
+      <section className="lwl-dim-hero">
+        <div className="lwl-container lwl-dim-hero-grid">
 
-        <p className="dimensions-tag">
-          Engineering Dimension
-        </p>
+          <div className="lwl-dim-hero-copy">
 
-        <h1 className="hero-title">
-          {dimension.title}
-        </h1>
+            <nav className="lwl-crumbs" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <Link to="/dimensions">Dimensions</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{dimension.title}</span>
+            </nav>
 
-        <p className="hero-sub">
-          {dimension.desc}
-        </p>
+            <p className="lwl-label">
+              Engineering Dimension
+            </p>
 
-      </div>
+            <h1 className="lwl-page-title">
+              {dimension.title}
+            </h1>
 
-      <div className="divider"></div>
+            <p className="lwl-lede">
+              {dimension.desc}
+            </p>
 
-      {/* dimension FOCUS */}
-      <div className="dimension-section-card">
+            <div className="lwl-hero-actions">
+              <Link
+                to={`/dimension/${name}/insights`}
+                className="lwl-btn lwl-btn-primary"
+              >
+                View Insights <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
 
-        <h2>
-          What this dimension focuses on
-        </h2>
+          </div>
 
-        <ul>
-          {dimension.focus.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
-
-      </div>
-
-      {/* EXPECTATIONS */}
-      <div className="dimension-section-card">
-
-        <h2>
-          What insights may contain
-        </h2>
-
-        <ul>
-          {dimension.expectations.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
-
-      </div>
-
-      {/* MINDSET */}
-      <div className="dimension-section-card">
-
-        <h2>
-          Engineering perspective
-        </h2>
-
-        <blockquote>
-          {dimension.mindset}
-        </blockquote>
-
-      </div>
-
-      {/* CTA */}
-      <div className="dimension-cta">
-
-        <button
-          className="button"
-          onClick={() => navigate(`/dimension/${name}/insights`)}
-        >
-          View Insights
-        </button>
-
-        <div className="dimension-navigation-row">
-
-          <button
-            className="button secondary-button"
-            onClick={() => navigate("/dimensions")}
-          >
-            ← Back To Dimensions
-          </button>
-
-          <button
-            className="button secondary-button"
-            onClick={() => navigate("/")}
-          >
-            ← Home
-          </button>
+          <div className="lwl-dim-plate" aria-hidden="true">
+            <span className="lwl-dim-no">{meta?.no}</span>
+            <span className="lwl-dim-glyph">{meta?.glyph}</span>
+          </div>
 
         </div>
+      </section>
 
-      </div>
+      {/* FOCUS + EXPECTATIONS */}
+      <section className="lwl-dim-lists">
+        <div className="lwl-container lwl-dim-lists-grid">
 
-    </div>
+          <Reveal as="div" className="lwl-dim-list">
+            <p className="lwl-label">Scope</p>
+
+            <h2 className="lwl-h3">
+              What this dimension focuses on
+            </h2>
+
+            <ol className="lwl-numbered">
+              {dimension.focus.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ol>
+          </Reveal>
+
+          <Reveal as="div" className="lwl-dim-list" delay={90}>
+            <p className="lwl-label">Expect</p>
+
+            <h2 className="lwl-h3">
+              What insights may contain
+            </h2>
+
+            <ul className="lwl-checks">
+              {dimension.expectations.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          </Reveal>
+
+        </div>
+      </section>
+
+      {/* PERSPECTIVE */}
+      <Reveal as="section" className="lwl-perspective">
+        <div className="lwl-container">
+
+          <p className="lwl-label">Engineering perspective</p>
+
+          <h2 className="lwl-sr-only">Engineering perspective</h2>
+
+          <blockquote>
+            {dimension.mindset}
+          </blockquote>
+
+        </div>
+      </Reveal>
+
+      {/* CTA */}
+      <section className="lwl-dim-cta">
+        <div className="lwl-container lwl-dim-cta-grid">
+
+          <div>
+            <p className="lwl-label">Next step</p>
+            <p className="lwl-cta-title">
+              Read the {dimension.title} insights.
+            </p>
+          </div>
+
+          <div className="lwl-cta-actions">
+            <Link
+              to={`/dimension/${name}/insights`}
+              className="lwl-btn lwl-btn-primary"
+            >
+              View Insights <span aria-hidden="true">&rarr;</span>
+            </Link>
+
+            <Link to="/dimensions" className="lwl-btn lwl-btn-secondary">
+              <span aria-hidden="true">&larr;</span> Back To Dimensions
+            </Link>
+
+            <Link to="/" className="lwl-btn lwl-btn-secondary">
+              <span aria-hidden="true">&larr;</span> Home
+            </Link>
+          </div>
+
+        </div>
+      </section>
+
+      {/* NEIGHBOURS */}
+      {(previous || next) && (
+        <nav className="lwl-neighbours" aria-label="Neighbouring dimensions">
+          <div className="lwl-container lwl-neighbours-grid">
+
+            {previous ? (
+              <Link to={`/dimension/${previous}`}>
+                <span className="lwl-label">Previous</span>
+                <strong>{dimensionInfo[previous].title}</strong>
+              </Link>
+            ) : (
+              <span />
+            )}
+
+            {next ? (
+              <Link to={`/dimension/${next}`} className="is-next">
+                <span className="lwl-label">Next</span>
+                <strong>{dimensionInfo[next].title}</strong>
+              </Link>
+            ) : (
+              <span />
+            )}
+
+          </div>
+        </nav>
+      )}
+
+    </PageShell>
   );
 }
 

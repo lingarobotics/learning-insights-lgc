@@ -1,7 +1,10 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+import PageShell from "../components/SiteChrome";
+import Reveal from "../components/Reveal";
+import { dimensionMeta } from "../dimensionMeta";
 
 function DimensionsPage() {
-  const navigate = useNavigate();
 
   const dimensions = [
     {
@@ -67,84 +70,113 @@ function DimensionsPage() {
   ];
 
   return (
-    <div className="app-container">
+    <PageShell className="lwl-dimensions">
 
       {/* HERO */}
-      <div className="dimensions-hero">
+      <section className="lwl-page-hero">
+        <div className="lwl-container lwl-page-hero-grid">
 
-        <p className="dimensions-tag">
-          Engineering Dimensions
-        </p>
+          <div>
+            <nav className="lwl-crumbs" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">Dimensions</span>
+            </nav>
 
-        <h1 className="dimensions-title">
-          Explore engineering
-          <br />
-          through different dimensions.
-        </h1>
+            <p className="lwl-label">
+              Engineering Dimensions
+            </p>
 
-        <p className="dimensions-sub">
-          Every insight is organized by the engineering perspective
-          it strengthens—from software development and system design
-          to debugging, communication, and learning itself.
-        </p>
-
-      </div>
-
-      {/* dimension GRID */}
-      <div className="dimensions-grid">
-
-        {dimensions.map((dimension) => (
-          <div
-            key={dimension.name}
-            className="dimension-explorer-card"
-          >
-
-            <div>
-
-              <h2>{dimension.label}</h2>
-
-              <p>{dimension.desc}</p>
-
-            </div>
-
-            <button
-              className="button"
-              onClick={() => navigate(`/dimension/${dimension.name}`)}
-            >
-              Explore Dimension
-            </button>
-
+            <h1 className="lwl-page-title">
+              Explore engineering
+              <br />
+              through different dimensions.
+            </h1>
           </div>
-        ))}
 
-      </div>
+          <div className="lwl-page-hero-aside">
+            <p className="lwl-lede">
+              Every insight is organized by the engineering perspective
+              it strengthens—from software development and system design
+              to debugging, communication, and learning itself.
+            </p>
 
-      {/* BACK */}
-      <div className="dimensions-back-home">
+            <p className="lwl-count" aria-label={`${dimensions.length} dimensions`}>
+              <strong>{dimensions.length}</strong>
+              <span>dimensions</span>
+            </p>
+          </div>
 
-        <button
-          className="button secondary-button"
-          onClick={() => navigate("/")}
-        >
-          ← Back To Home
-        </button>
+        </div>
+      </section>
 
-      </div>
+      {/* DIMENSION SHEET */}
+      <section className="lwl-sheet-section" aria-label="All dimensions">
+        <div className="lwl-container">
 
-      {/* FOOTER */}
-      <div className="dimensions-footer">
+          <ul className="lwl-sheet">
 
-        <h2>Why organize insights?</h2>
+            {dimensions.map((dimension, index) => (
+              <Reveal
+                as="li"
+                key={dimension.name}
+                className="lwl-tile"
+                delay={(index % 3) * 70}
+              >
 
-        <p>
-          Organizing insights by engineering dimensions makes it easier
-          to discover related ideas, connect concepts, and build
-          understanding over time.
-        </p>
+                <div className="lwl-tile-top">
+                  <span className="lwl-tile-no">
+                    {dimensionMeta[dimension.name]?.no}
+                  </span>
+                  <span className="lwl-tile-glyph" aria-hidden="true">
+                    {dimensionMeta[dimension.name]?.glyph}
+                  </span>
+                </div>
 
-      </div>
+                <h2>{dimension.label}</h2>
 
-    </div>
+                <p>{dimension.desc}</p>
+
+                <Link
+                  to={`/dimension/${dimension.name}`}
+                  className="lwl-tile-link"
+                  aria-label={`Explore Dimension: ${dimension.label}`}
+                >
+                  Explore Dimension <span aria-hidden="true">&rarr;</span>
+                </Link>
+
+              </Reveal>
+            ))}
+
+          </ul>
+
+        </div>
+      </section>
+
+      {/* FOOTNOTE */}
+      <section className="lwl-footnote">
+        <div className="lwl-container lwl-footnote-grid">
+
+          <div>
+            <h2 className="lwl-h3">Why organize insights?</h2>
+          </div>
+
+          <div>
+            <p className="lwl-body">
+              Organizing insights by engineering dimensions makes it easier
+              to discover related ideas, connect concepts, and build
+              understanding over time.
+            </p>
+
+            <Link to="/" className="lwl-textlink">
+              <span aria-hidden="true">&larr;</span> Back To Home
+            </Link>
+          </div>
+
+        </div>
+      </section>
+
+    </PageShell>
   );
 }
 
