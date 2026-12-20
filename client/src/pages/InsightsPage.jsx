@@ -1,10 +1,149 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
+import { useParams, Link } from "react-router-dom";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
+
+import PageShell from "../components/SiteChrome";
+
+function InsightImage({ src, alt, onOpen }) {
+  const [failed, setFailed] = useState(false);
+  const label = alt || "Insight image";
+
+  if (failed) {
+    return (
+      <span className="lwl-img-fallback" role="note">
+        <strong>Image unavailable</strong>
+        <span>{label}</span>
+        <code>{src}</code>
+      </span>
+    );
+  }
+
+  return (
+    <span className="lwl-figure">
+      <button
+        type="button"
+        className="lwl-figure-btn"
+        aria-label={`Enlarge image: ${label}`}
+        onClick={(event) => onOpen({ src, alt: label }, event.currentTarget)}
+      >
+        <img
+          src={src}
+          alt={label}
+          className="insight-image"
+          loading="lazy"
+          onError={() => {
+            console.error("Image failed:", src);
+            setFailed(true);
+          }}
+        />
+        <span className="lwl-figure-hint" aria-hidden="true">
+          Enlarge
+        </span>
+      </button>
+      {alt && (
+        <span className="lwl-figcaption" aria-hidden="true">
+          {alt}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function ImageViewer({ image, onClose }) {
+  const [actualSize, setActualSize] = useState(false);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialogRef.current) return;
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll("button, [tabindex='0']")
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={dialogRef}
+      className="lwl-viewer"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Image viewer: ${image.alt}`}
+    >
+      <div className="lwl-viewer-bar">
+        <p className="lwl-viewer-caption">{image.alt}</p>
+
+        <button
+          type="button"
+          className="lwl-btn lwl-btn-secondary lwl-btn-sm"
+          aria-pressed={actualSize}
+          onClick={() => setActualSize((value) => !value)}
+        >
+          {actualSize ? "Fit to screen" : "Actual size"}
+        </button>
+
+        <button
+          ref={closeRef}
+          type="button"
+          className="lwl-btn lwl-btn-primary lwl-btn-sm"
+          onClick={onClose}
+        >
+          Close <span className="lwl-kbd" aria-hidden="true">Esc</span>
+        </button>
+      </div>
+
+      <div
+        className={`lwl-viewer-stage ${actualSize ? "is-actual" : "is-fit"}`}
+        tabIndex={0}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <img
+          src={image.src}
+          alt={image.alt}
+          className="lwl-viewer-img"
+          onClick={() => setActualSize((value) => !value)}
+        />
+      </div>
+    </div>
+  );
+}
 
 function InsightsPage() {
   const { name } = useParams();
-  const navigate = useNavigate();
 
   const [insightLoad, setInsightLoad] = useState({
     name,
@@ -16,11 +155,33 @@ function InsightsPage() {
   const insights = isCurrentDimension ? insightLoad.insights : [];
   const loading = !isCurrentDimension || insightLoad.loading;
   const loadError = isCurrentDimension ? insightLoad.error : "";
-  const [selected, setSelected] = useState(null);
-  const [zoomImage, setZoomImage] = useState(null);
+  const [selectionState, setSelectionState] = useState({ name, item: null });
+  const selected = selectionState.name === name ? selectionState.item : null;
+  const [imageViewerState, setImageViewerState] = useState({ name, image: null });
+  const zoomImage = imageViewerState.name === name ? imageViewerState.image : null;
 
   const sectionRefs = useRef([]);
   const progressRef = useRef(null);
+  const readerRef = useRef(null);
+  const rowRefs = useRef([]);
+  const lastOpenedIndex = useRef(null);
+  const zoomTrigger = useRef(null);
+  const currentDimensionRef = useRef(name);
+
+  // The route key changes synchronously, so clear the old dimension's state before paint.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useLayoutEffect(() => {
+    if (currentDimensionRef.current === name) return;
+    currentDimensionRef.current = name;
+    setSelectionState({ name, item: null });
+    setImageViewerState({ name, image: null });
+    sectionRefs.current = [];
+    rowRefs.current = [];
+    lastOpenedIndex.current = null;
+    zoomTrigger.current = null;
+    window.scrollTo(0, 0);
+  }, [name]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Fetch insights
   useEffect(() => {
@@ -79,7 +240,7 @@ function InsightsPage() {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0, rootMargin: "0px 0px -6% 0px" }
     );
 
     sectionRefs.current.forEach((el) => el && observer.observe(el));
@@ -96,17 +257,42 @@ function InsightsPage() {
         document.documentElement.scrollHeight -
         window.innerHeight;
 
-      const progress = (scrollTop / docHeight) * 100;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
       if (progressRef.current) {
         progressRef.current.style.width = progress + "%";
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Move focus into the reader when an insight opens, and back to its row on close
+  useEffect(() => {
+    if (selected) {
+      window.scrollTo(0, 0);
+      readerRef.current?.focus({ preventScroll: true });
+    } else if (lastOpenedIndex.current !== null) {
+      rowRefs.current[lastOpenedIndex.current]?.focus();
+    }
+  }, [selected]);
+
+  const openInsight = (item, index) => {
+    lastOpenedIndex.current = index;
+    setSelectionState({ name, item });
+  };
+
+  const openImage = useCallback((image, trigger) => {
+    zoomTrigger.current = trigger;
+    setImageViewerState({ name, image });
+  }, [name]);
+
+  const closeImage = useCallback(() => {
+    setImageViewerState({ name, image: null });
+    zoomTrigger.current?.focus();
+  }, [name]);
 
   // Convert bare URLs to markdown links
   const linkifyBareUrls = (text) => {
@@ -144,165 +330,295 @@ function InsightsPage() {
       .replace(/\b\w/g, (char) => char.toUpperCase());
   };
 
+  const getSectionLabel = (section, idx) => {
+    const match = section.match(/^\s*##\s+(.+)$/m);
+    if (!match || !/^\s*##\s/.test(section)) {
+      return idx === 0 ? "Introduction" : `Section ${idx + 1}`;
+    }
+    return match[1].replace(/[*_`]/g, "").trim();
+  };
+
+  const scrollToSection = (event, idx) => {
+    event.currentTarget.closest("details")?.removeAttribute("open");
+
+    const el = sectionRefs.current[idx];
+    if (el) {
+      el.scrollIntoView({ block: "start" });
+      el.focus({ preventScroll: true });
+    }
+  };
+
+  const dimensionLabel = name.replace(/-/g, " ");
+  const sections = selected ? getSections(selected.content) : [];
+  const selectedIndex = selected ? insights.indexOf(selected) : -1;
+  const previousInsight = selectedIndex > 0 ? insights[selectedIndex - 1] : null;
+  const nextInsight =
+    selectedIndex >= 0 && selectedIndex < insights.length - 1
+      ? insights[selectedIndex + 1]
+      : null;
+  const readingMinutes = selected
+    ? Math.max(1, Math.round((selected.content || "").split(/\s+/).length / 200))
+    : 0;
+
+  // Stable identity so React does not remount rendered Markdown on every state change
+  const markdownComponents = useMemo(() => ({
+    a: ({ href, children }) => (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="insight-link"
+      >
+        {children}
+      </a>
+    ),
+
+    img: (props) => {
+      let src = props.src || "";
+
+      if (!src.startsWith("/")) {
+        src = "/" + src;
+      }
+
+      return <InsightImage src={src} alt={props.alt} onOpen={openImage} />;
+    },
+
+    pre: ({ children }) => (
+      <pre tabIndex={0} aria-label="Code block">
+        {children}
+      </pre>
+    ),
+
+    table: ({ children }) => (
+      <div className="lwl-table-wrap" tabIndex={0} role="region" aria-label="Table">
+        <table>{children}</table>
+      </div>
+    ),
+  }), [openImage]);
+
   return (
-    <div className="app-container">
+    <PageShell className={`lwl-insights ${selected ? "is-reading" : "is-listing"}`}>
 
       {/* PROGRESS BAR */}
       <div
         ref={progressRef}
-        className="progress-bar"
+        className="lwl-progress"
+        aria-hidden="true"
       ></div>
-
-      {/* HEADER */}
-      <div className="header">
-
-        <p className="dimensions-tag">
-          Insight Archive
-        </p>
-
-        <h1 style={{ textTransform: "capitalize" }}>
-          {name.replace(/-/g, " ")} Insights
-        </h1>
-
-      </div>
 
       {/* LIST VIEW */}
       {!selected && (
         <>
-          {loading ? (
-            <p className="insights-status" role="status">Loading insights…</p>
-          ) : loadError ? (
-            <p className="insights-status insights-error" role="alert">
-              Could not load insights: {loadError}
-            </p>
-          ) : insights.length === 0 ? (
-            <p className="insights-status" role="status">
-              No insights are available for this dimension yet.
-            </p>
-          ) : (
-            <div className="section-grid">
-              {insights.map((item, index) => (
-                <div
-                  key={index}
-                  className="card"
-                  onClick={() => setSelected(item)}
+          {/* HEADER */}
+          <section className="lwl-page-hero lwl-insights-hero">
+            <div className="lwl-container">
+
+              <nav className="lwl-crumbs" aria-label="Breadcrumb">
+                <Link to="/">Home</Link>
+                <span aria-hidden="true">/</span>
+                <Link to={`/dimension/${name}`}>{dimensionLabel}</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Insights</span>
+              </nav>
+
+              <p className="lwl-label">
+                Insight Archive
+              </p>
+
+              <h1 className="lwl-page-title lwl-capitalize">
+                {dimensionLabel} Insights
+              </h1>
+
+              {!loading && !loadError && insights.length > 0 && (
+                <p className="lwl-count-line">
+                  {insights.length} {insights.length === 1 ? "insight" : "insights"}
+                </p>
+              )}
+
+              <div className="lwl-hero-actions">
+                <Link
+                  to={`/dimensions?from=${name}`}
+                  className="lwl-btn lwl-btn-secondary lwl-btn-sm"
                 >
-                  {formatDate(item.title) && (
-                    <div className="insight-card-date">
-                      {formatDate(item.title)}
-                    </div>
-                  )}
+                  Switch Dimension
+                </Link>
+              </div>
 
-                  <h3>
-                    {formatTitle(item.title)}
-                  </h3>
-
-                  <span>
-                    Click to open
-                  </span>
-                </div>
-              ))}
             </div>
-          )}
+          </section>
 
-          {/* NAVIGATION */}
-          <div className="dimension-navigation-row insights-navigation">
+          <section className="lwl-archive" aria-label="Insights">
+            <div className="lwl-container">
 
-            <button
-              className="button secondary-button"
-              onClick={() => navigate(`/dimension/${name}`)}
-            >
-              ← Back To dimension
-            </button>
+              {loading ? (
+                <div className="lwl-status" role="status">
+                  <p>Loading insights…</p>
+                  <div className="lwl-skeleton" aria-hidden="true">
+                    <i /><i /><i /><i />
+                  </div>
+                </div>
+              ) : loadError ? (
+                <p className="lwl-status lwl-status-error" role="alert">
+                  <strong>Could not load insights</strong>
+                  <span>{loadError}</span>
+                </p>
+              ) : insights.length === 0 ? (
+                <p className="lwl-status" role="status">
+                  <strong>Nothing here yet</strong>
+                  <span>No insights are available for this dimension yet.</span>
+                </p>
+              ) : (
+                <ol className="lwl-archive-list">
+                  {insights.map((item, index) => (
+                    <li key={index}>
+                      <button
+                        type="button"
+                        ref={(el) => (rowRefs.current[index] = el)}
+                        className="lwl-archive-row"
+                        onClick={() => openInsight(item, index)}
+                      >
+                        <span className="lwl-archive-no">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
 
-            <button
-              className="button secondary-button"
-              onClick={() => navigate("/")}
-            >
-              ← Home
-            </button>
+                        <span className="lwl-archive-date">
+                          {formatDate(item.title) || ""}
+                        </span>
 
-          </div>
+                        <span className="lwl-archive-title">
+                          {formatTitle(item.title)}
+                        </span>
+
+                        <span className="lwl-archive-open">
+                          Open <span aria-hidden="true">&rarr;</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+
+            </div>
+          </section>
         </>
       )}
 
       {/* DETAIL VIEW */}
       {selected && (
-        <div className="insight-wrapper">
+        <div className="lwl-container lwl-reader">
 
-          {/* DATE */}
-          {formatDate(selected.title) && (
-            <div className="floating-date">
-              <span>
-                On {formatDate(selected.title)}
-              </span>
-            </div>
-          )}
+          <div className="lwl-reader-top">
 
-          {/* CONTENT */}
-          <div className="content-area">
+            <button
+              type="button"
+              className="lwl-btn lwl-btn-secondary lwl-btn-sm"
+              onClick={() => setSelectionState({ name, item: null })}
+            >
+              <span aria-hidden="true">&larr;</span> Back To Insights
+            </button>
 
-            {getSections(selected.content).map((section, idx) => (
-              <div
-                key={idx}
-                ref={(el) => (sectionRefs.current[idx] = el)}
-                className={`section-card ${
-                  idx % 2 === 0 ? "left" : "right"
-                }`}
-              >
-                <ReactMarkdown
-                  components={{
-                    a: ({ href, children }) => (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="insight-link"
-                      >
-                        {children}
-                      </a>
-                    ),
-
-                    img: (props) => {
-                      let src = props.src || "";
-
-                      if (!src.startsWith("/")) {
-                        src = "/" + src;
-                      }
-
-                      return (
-                        <img
-                          src={src}
-                          alt={props.alt || "image"}
-                          className="insight-image"
-                          onClick={() => setZoomImage(src)}
-                          onError={() => {
-                            console.error(
-                              "Image failed:",
-                              src
-                            );
-                          }}
-                        />
-                      );
-                    },
-                  }}
-                >
-                  {linkifyBareUrls(section)}
-                </ReactMarkdown>
-              </div>
-            ))}
+            <p className="lwl-reader-meta">
+              <span>{dimensionLabel}</span>
+              {formatDate(selected.title) && (
+                <span>On {formatDate(selected.title)}</span>
+              )}
+              <span>{readingMinutes} min read</span>
+            </p>
 
           </div>
 
-          {/* BACK */}
-          <div className="bottom-nav">
+          <div className="lwl-reader-grid">
 
-            <button
-              className="button"
-              onClick={() => setSelected(null)}
+            {/* SECTION INDEX (desktop) */}
+            {sections.length > 1 && (
+              <aside className="lwl-toc-side" aria-label="Sections in this insight">
+                <p className="lwl-label">In this insight</p>
+                <ol>
+                  {sections.map((section, idx) => (
+                    <li key={idx}>
+                      <button type="button" onClick={(event) => scrollToSection(event, idx)}>
+                        {getSectionLabel(section, idx)}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            )}
+
+            <article
+              ref={readerRef}
+              tabIndex={-1}
+              className="lwl-prose-wrap"
+              aria-label={formatTitle(selected.title)}
             >
-              ← Back To Insights
-            </button>
+
+              {/* SECTION INDEX (mobile) */}
+              {sections.length > 1 && (
+                <details className="lwl-toc-inline">
+                  <summary>In this insight</summary>
+                  <ol>
+                    {sections.map((section, idx) => (
+                      <li key={idx}>
+                        <button type="button" onClick={(event) => scrollToSection(event, idx)}>
+                          {getSectionLabel(section, idx)}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+
+              {/* CONTENT */}
+              <div className="lwl-prose">
+
+                {sections.map((section, idx) => (
+                  <section
+                    key={`${selected.title}-${idx}`}
+                    ref={(el) => (sectionRefs.current[idx] = el)}
+                    tabIndex={-1}
+                    className="lwl-section"
+                  >
+                    <ReactMarkdown components={markdownComponents}>
+                      {linkifyBareUrls(section)}
+                    </ReactMarkdown>
+                  </section>
+                ))}
+
+              </div>
+
+              {/* PREV / NEXT */}
+              {(previousInsight || nextInsight) && (
+                <nav className="lwl-pager" aria-label="More insights">
+                  {previousInsight ? (
+                    <button
+                      type="button"
+                      onClick={() => openInsight(previousInsight, selectedIndex - 1)}
+                    >
+                      <span className="lwl-label">Previous insight</span>
+                      <strong>{formatTitle(previousInsight.title)}</strong>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
+                  {nextInsight ? (
+                    <button
+                      type="button"
+                      className="is-next"
+                      onClick={() => openInsight(nextInsight, selectedIndex + 1)}
+                    >
+                      <span className="lwl-label">Next insight</span>
+                      <strong>{formatTitle(nextInsight.title)}</strong>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                </nav>
+              )}
+
+
+            </article>
 
           </div>
 
@@ -311,19 +627,10 @@ function InsightsPage() {
 
       {/* IMAGE ZOOM */}
       {zoomImage && (
-        <div
-          className="zoom-overlay"
-          onClick={() => setZoomImage(null)}
-        >
-          <img
-            src={zoomImage}
-            alt="zoom"
-            className="zoom-image"
-          />
-        </div>
+        <ImageViewer image={zoomImage} onClose={closeImage} />
       )}
 
-    </div>
+    </PageShell>
   );
 }
 

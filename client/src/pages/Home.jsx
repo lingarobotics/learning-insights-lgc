@@ -1,33 +1,43 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+import PageShell from "../components/SiteChrome";
+import Reveal from "../components/Reveal";
+import { dimensionMeta, dimensionOrder } from "../dimensionMeta";
+import { dimensionInfo } from "../dimensionInfo";
 
 function Home() {
-  const navigate = useNavigate();
-
   return (
-    <div className="app-container">
+    <PageShell className="lwl-home">
 
       {/* HERO */}
-      <div className="landing-hero">
+      <section className="lwl-hero">
+        <div className="lwl-container lwl-hero-grid">
 
-        <div className="landing-brand">
+          <div className="lwl-hero-copy">
 
-          <img
-            src="/learn-with-linga-logo-circular.png"
-            alt="Learn With Linga"
-            className="landing-logo"
-          />
-
-          <div>
-
-            <h1 className="landing-title">
-              Learn With Linga — Engineering Insights
-            </h1>
-
-            <p className="landing-version">
-              12 Dimensions • 90+ Insights • Engineering Realizations
+            <p className="lwl-kicker">
+              <span className="lwl-kicker-dot" aria-hidden="true" />
+              Engineering Insights Journal
             </p>
 
-            <p className="landing-sub">
+            <h1 className="lwl-hero-title">
+              Learn With Linga
+              <span> — Engineering Insights</span>
+            </h1>
+
+            <ul className="lwl-stats" aria-label="At a glance">
+              <li>
+                <strong>12</strong> Dimensions
+              </li>
+              <li>
+                <strong>90+</strong> Insights
+              </li>
+              <li>
+                <strong aria-hidden="true">&infin;</strong> Engineering Realizations
+              </li>
+            </ul>
+
+            <p className="lwl-lede">
               A curated collection of 90+ engineering insights
               discovered while learning computer science,
               building software systems, debugging failures,
@@ -35,145 +45,180 @@ function Home() {
               the way they are.
             </p>
 
+            <div className="lwl-hero-actions">
+              <a href="#dimension-index" className="lwl-btn lwl-btn-primary">
+                View the 12 dimensions <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+
           </div>
 
-        </div>
-
-      </div>
-
-      {/* PRIMARY CTA */}
-      <div className="home-primary-wrapper">
-
-        <div className="home-navigation-card home-primary-card">
-
-          <p className="home-navigation-tag">
-            Engineering Dimensions
-          </p>
-
-          <h2>
-            Explore Engineering Insights
-          </h2>
-
-          <p>
-            Discover engineering realizations organized across
-            frontend, backend, DSA, AI, databases, cloud,
-            projects, debugging, communication, and
-            engineering mindset.
-          </p>
-
-          <button
-            className="button"
-            onClick={() => navigate("/dimensions")}
-          >
-            Explore Insights
-          </button>
+          <figure className="lwl-hero-plate" aria-hidden="true">
+            <div className="lwl-plate-frame">
+              <span className="lwl-tick lwl-tick-tl" />
+              <span className="lwl-tick lwl-tick-tr" />
+              <span className="lwl-tick lwl-tick-bl" />
+              <span className="lwl-tick lwl-tick-br" />
+              <svg className="lwl-ring" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="96" />
+                <circle cx="100" cy="100" r="78" className="lwl-ring-inner" />
+              </svg>
+              <img
+                src="/learn-with-linga-logo-circular.png"
+                alt=""
+                className="lwl-plate-logo"
+              />
+            </div>
+            <figcaption>FIG. 00 &mdash; Reason first, memorize never</figcaption>
+          </figure>
 
         </div>
+      </section>
 
-      </div>
+      {/* PRIMARY ENTRY */}
+      <Reveal as="section" className="lwl-entry" aria-labelledby="home-explore">
+        <div className="lwl-container">
+          <div className="lwl-entry-panel">
 
-      {/* SECONDARY CTA GRID */}
-      <div className="home-secondary-grid">
+            <div>
+              <p className="lwl-label">Engineering Dimensions</p>
 
-        {/* WHY THIS EXISTS */}
-        <div className="home-navigation-card">
+              <h2 id="home-explore" className="lwl-h2">
+                Explore Engineering Insights
+              </h2>
+            </div>
 
-          <p className="home-navigation-tag">
-            Philosophy
-          </p>
+            <div>
+              <p className="lwl-body">
+                Discover engineering realizations organized across
+                frontend, backend, DSA, AI, databases, cloud,
+                projects, debugging, communication, and
+                engineering mindset.
+              </p>
+            </div>
 
-          <h2>
-            Why Engineering Insights Exists
-          </h2>
+          </div>
+        </div>
+      </Reveal>
 
-          <p>
-            Learn the philosophy behind this repository,
-            why these insights are preserved,
-            and how engineering understanding evolves
-            through curiosity, experimentation,
-            failures, and reflection.
-          </p>
+      {/* DIMENSION INDEX */}
+      <Reveal as="section" id="dimension-index" className="lwl-index-section" aria-labelledby="home-index">
+        <div className="lwl-container">
 
-          <button
-            className="button secondary-button"
-            onClick={() => navigate("/why-this-exists")}
-          >
-            Explore Philosophy
-          </button>
+          <header className="lwl-section-head">
+            <p className="lwl-label">Table of contents</p>
+            <h2 id="home-index" className="lwl-h2">
+              The twelve dimensions
+            </h2>
+          </header>
+
+          <ol className="lwl-toc">
+            {dimensionOrder.map((slug) => (
+              <li key={slug}>
+                <Link to={`/dimension/${slug}`}>
+                  <span className="lwl-toc-no">
+                    DIMENSION {dimensionMeta[slug].no}
+                  </span>
+                  <span className="lwl-toc-glyph" aria-hidden="true">
+                    {dimensionMeta[slug].glyph}
+                  </span>
+                  <span className="lwl-toc-name">{dimensionInfo[slug].title}</span>
+                  <span className="lwl-toc-arrow" aria-hidden="true">&rarr;</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
 
         </div>
+      </Reveal>
 
-        {/* HOW TO USE */}
-        <div className="home-navigation-card">
+      {/* PHILOSOPHY + READING GUIDE */}
+      <Reveal as="section" className="lwl-essays" aria-label="Start here">
+        <div className="lwl-container lwl-essays-grid">
 
-          <p className="home-navigation-tag">
-            Reading Guide
-          </p>
+          <article className="lwl-essay">
+            <p className="lwl-label">Philosophy</p>
 
-          <h2>
-            How To Learn From These Insights
-          </h2>
+            <h2 className="lwl-h3">
+              Why Engineering Insights Exists
+            </h2>
 
-          <p>
-            Understand how to approach each insight,
-            connect ideas across engineering dimensions,
-            and transform individual realizations into
-            deeper engineering intuition.
-          </p>
+            <p className="lwl-body">
+              Learn the philosophy behind this repository,
+              why these insights are preserved,
+              and how engineering understanding evolves
+              through curiosity, experimentation,
+              failures, and reflection.
+            </p>
 
-          <button
-            className="button secondary-button"
-            onClick={() => navigate("/how-to-use-insights")}
-          >
-            Start Reading
-          </button>
+            <Link to="/why-this-exists" className="lwl-textlink">
+              Explore Philosophy <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </article>
+
+          <article className="lwl-essay">
+            <p className="lwl-label">Reading Guide</p>
+
+            <h2 className="lwl-h3">
+              How To Learn From These Insights
+            </h2>
+
+            <p className="lwl-body">
+              Understand how to approach each insight,
+              connect ideas across engineering dimensions,
+              and transform individual realizations into
+              deeper engineering intuition.
+            </p>
+
+          </article>
 
         </div>
-
-      </div>
+      </Reveal>
 
       {/* CONNECTED PLATFORMS */}
-      <div className="connected-platforms">
+      <Reveal as="section" className="lwl-connected" aria-label="Connected platforms">
+        <div className="lwl-container">
 
-        <details className="connected-dropdown">
+          <details className="lwl-details">
 
-          <summary>
-            Connected Platforms
-          </summary>
+            <summary>
+              Connected Platforms
+            </summary>
 
-          <div className="connected-links">
+            <div className="lwl-details-links">
 
-            <a
-              href="https://lgcsystems.xyz/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LGC Systems — Umbrella platform for all LGC products
-            </a>
+              <a
+                href="https://lgcsystems.xyz/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LGC Systems — Umbrella platform for all LGC products
+              </a>
 
-            <a
-              href="https://linga.engineer"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Founder Portfolio — Learn about the engineer behind Learn With Linga
-            </a>
+              <a
+                href="https://linga.engineer"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Founder Portfolio — Learn about the engineer behind Learn With Linga
+              </a>
 
-            <a
-              href="https://thoughts-of-linga.hashnode.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Hashnode Blog — Engineering articles, learning journeys, and technical reflections
-            </a>
+              <a
+                href="https://thoughts-of-linga.hashnode.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Hashnode Blog — Engineering articles, learning journeys, and technical reflections
+              </a>
 
-          </div>
+            </div>
 
-        </details>
+          </details>
 
-      </div>
+        </div>
+      </Reveal>
 
-    </div>
+    </PageShell>
   );
 }
 
