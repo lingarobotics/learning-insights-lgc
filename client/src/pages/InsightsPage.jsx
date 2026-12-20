@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 
 import PageShell from "../components/SiteChrome";
@@ -155,8 +155,10 @@ function InsightsPage() {
   const insights = isCurrentDimension ? insightLoad.insights : [];
   const loading = !isCurrentDimension || insightLoad.loading;
   const loadError = isCurrentDimension ? insightLoad.error : "";
-  const [selected, setSelected] = useState(null);
-  const [zoomImage, setZoomImage] = useState(null);
+  const [selectionState, setSelectionState] = useState({ name, item: null });
+  const selected = selectionState.name === name ? selectionState.item : null;
+  const [imageViewerState, setImageViewerState] = useState({ name, image: null });
+  const zoomImage = imageViewerState.name === name ? imageViewerState.image : null;
 
   const sectionRefs = useRef([]);
   const progressRef = useRef(null);
@@ -164,6 +166,22 @@ function InsightsPage() {
   const rowRefs = useRef([]);
   const lastOpenedIndex = useRef(null);
   const zoomTrigger = useRef(null);
+  const currentDimensionRef = useRef(name);
+
+  // The route key changes synchronously, so clear the old dimension's state before paint.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useLayoutEffect(() => {
+    if (currentDimensionRef.current === name) return;
+    currentDimensionRef.current = name;
+    setSelectionState({ name, item: null });
+    setImageViewerState({ name, image: null });
+    sectionRefs.current = [];
+    rowRefs.current = [];
+    lastOpenedIndex.current = null;
+    zoomTrigger.current = null;
+    window.scrollTo(0, 0);
+  }, [name]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Fetch insights
   useEffect(() => {
@@ -263,18 +281,18 @@ function InsightsPage() {
 
   const openInsight = (item, index) => {
     lastOpenedIndex.current = index;
-    setSelected(item);
+    setSelectionState({ name, item });
   };
 
   const openImage = useCallback((image, trigger) => {
     zoomTrigger.current = trigger;
-    setZoomImage(image);
-  }, []);
+    setImageViewerState({ name, image });
+  }, [name]);
 
   const closeImage = useCallback(() => {
-    setZoomImage(null);
+    setImageViewerState({ name, image: null });
     zoomTrigger.current?.focus();
-  }, []);
+  }, [name]);
 
   // Convert bare URLs to markdown links
   const linkifyBareUrls = (text) => {
@@ -495,7 +513,7 @@ function InsightsPage() {
             <button
               type="button"
               className="lwl-btn lwl-btn-secondary lwl-btn-sm"
-              onClick={() => setSelected(null)}
+              onClick={() => setSelectionState({ name, item: null })}
             >
               <span aria-hidden="true">&larr;</span> Back To Insights
             </button>
