@@ -6,7 +6,16 @@ function InsightsPage() {
   const { name } = useParams();
   const navigate = useNavigate();
 
-  const [insights, setInsights] = useState([]);
+  const [insightLoad, setInsightLoad] = useState({
+    name,
+    loading: true,
+    error: "",
+    insights: [],
+  });
+  const isCurrentDimension = insightLoad.name === name;
+  const insights = isCurrentDimension ? insightLoad.insights : [];
+  const loading = !isCurrentDimension || insightLoad.loading;
+  const loadError = isCurrentDimension ? insightLoad.error : "";
   const [selected, setSelected] = useState(null);
   const [zoomImage, setZoomImage] = useState(null);
 
@@ -15,10 +24,44 @@ function InsightsPage() {
 
   // Fetch insights
   useEffect(() => {
+    let isCurrentRequest = true;
+
     fetch(`/api/insights/${name}`)
-      .then((res) => res.json())
-      .then((data) => setInsights(data))
-      .catch((err) => console.error(err));
+      .then(async (res) => {
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          throw new Error(`The insights API returned an invalid response (HTTP ${res.status}).`);
+        }
+
+        if (!res.ok) {
+          throw new Error(data.error || `The insights API failed (HTTP ${res.status}).`);
+        }
+
+        if (!Array.isArray(data)) {
+          throw new Error("The insights API returned an unexpected response.");
+        }
+
+        if (isCurrentRequest) {
+          setInsightLoad({ name, loading: false, error: "", insights: data });
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load insights:", err);
+        if (isCurrentRequest) {
+          setInsightLoad({
+            name,
+            loading: false,
+            error: err.message,
+            insights: [],
+          });
+        }
+      });
+
+    return () => {
+      isCurrentRequest = false;
+    };
   }, [name]);
 
   // Scroll reveal
@@ -123,31 +166,41 @@ function InsightsPage() {
       {/* LIST VIEW */}
       {!selected && (
         <>
-          <div className="section-grid">
+          {loading ? (
+            <p className="insights-status" role="status">Loading insights…</p>
+          ) : loadError ? (
+            <p className="insights-status insights-error" role="alert">
+              Could not load insights: {loadError}
+            </p>
+          ) : insights.length === 0 ? (
+            <p className="insights-status" role="status">
+              No insights are available for this dimension yet.
+            </p>
+          ) : (
+            <div className="section-grid">
+              {insights.map((item, index) => (
+                <div
+                  key={index}
+                  className="card"
+                  onClick={() => setSelected(item)}
+                >
+                  {formatDate(item.title) && (
+                    <div className="insight-card-date">
+                      {formatDate(item.title)}
+                    </div>
+                  )}
 
-            {insights.map((item, index) => (
-              <div
-                key={index}
-                className="card"
-                onClick={() => setSelected(item)}
-              >
-                {formatDate(item.title) && (
-                  <div className="insight-card-date">
-                    {formatDate(item.title)}
-                  </div>
-                )}
+                  <h3>
+                    {formatTitle(item.title)}
+                  </h3>
 
-                <h3>
-                  {formatTitle(item.title)}
-                </h3>
-
-                <span>
-                  Click to open
-                </span>
-              </div>
-            ))}
-
-          </div>
+                  <span>
+                    Click to open
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* NAVIGATION */}
           <div className="dimension-navigation-row insights-navigation">

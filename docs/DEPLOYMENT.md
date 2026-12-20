@@ -23,6 +23,7 @@ The system uses:
 - Root project → controls build  
 - Client (React app) → built using Vite  
 - API routes → handled by Vercel  
+- Insight markdown → included in the serverless function bundle
 
 Final output:
 
@@ -31,6 +32,11 @@ client/dist/
 
 
 This is what gets served in production.
+
+The root `vercel.json` must keep `client/public/insights/**` included in the
+`api/**/*.js` function bundle. The function reads these files at runtime; without
+them, the API reports `INSIGHTS_CONTENT_NOT_BUNDLED` instead of silently
+returning an empty archive.
 
 ---
 

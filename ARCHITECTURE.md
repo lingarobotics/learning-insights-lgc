@@ -179,7 +179,8 @@ const dirPath = path.join(
 
 This ensures:
 - environment-independent resolution
-- stable deployment behavior
+- the same project-relative path in local and Vercel deployments, when insight
+  files are included in the function bundle
 - compatibility with serverless runtime
 
 ---

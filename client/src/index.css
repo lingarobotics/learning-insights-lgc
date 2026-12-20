@@ -41,6 +41,19 @@ html {
   gap: 1rem;
 }
 
+.insights-status {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  color: #cbd5f5;
+}
+
+.insights-error {
+  border-color: #f87171;
+  color: #fecaca;
+}
+
 /* ===== CARD ===== */
 .card {
   background: linear-gradient(145deg, #020617, #0f172a);
