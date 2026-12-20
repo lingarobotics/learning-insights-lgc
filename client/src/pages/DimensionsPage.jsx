@@ -1,73 +1,16 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import PageShell from "../components/SiteChrome";
 import Reveal from "../components/Reveal";
-import { dimensionMeta } from "../dimensionMeta";
+import { dimensionMeta, dimensionOrder } from "../dimensionMeta";
+import { dimensionInfo } from "../dimensionInfo";
 
 function DimensionsPage() {
-
-  const dimensions = [
-    {
-      name: "frontend",
-      label: "Frontend",
-      desc: "Understand how user interfaces behave, communicate, and evolve beyond implementation.",
-    },
-    {
-      name: "programming-software-engineering",
-      label: "Programming & Software Engineering",
-      desc: "Understand programming concepts, software design, correctness, debugging, and engineering reasoning.",
-    },
-    {
-      name: "dsa",
-      label: "Data Structures & Algorithms",
-      desc: "Develop problem-solving intuition through patterns, efficiency, and trade-offs.",
-    },
-    {
-      name: "projects",
-      label: "Projects",
-      desc: "Extract engineering lessons and architectural decisions from real systems.",
-    },
-    {
-      name: "failures-and-fixes",
-      label: "Failures & Fixes",
-      desc: "Learn what debugging, mistakes, and unexpected failures reveal about software.",
-    },
-    {
-      name: "professional-communication",
-      label: "Professional Communication",
-      desc: "Improve technical writing, articulation, and engineering communication.",
-    },
-    {
-      name: "dbms",
-      label: "DBMS",
-      desc: "Understand relational databases, normalization, integrity, and structured data.",
-    },
-    {
-      name: "nosql",
-      label: "NoSQL",
-      desc: "Explore distributed databases and the trade-offs behind modern data systems.",
-    },
-    {
-      name: "reasons-behind-thoughts",
-      label: "Reasons Behind Thoughts",
-      desc: "Explore the reasoning and engineering perspective behind technical reflections.",
-    },
-    {
-      name: "ai-ml",
-      label: "AI & ML",
-      desc: "Understand modern AI systems, embeddings, retrieval, and machine learning concepts.",
-    },
-    {
-      name: "cloud-concepts",
-      label: "Cloud Concepts",
-      desc: "Explore scalability, reliability, distributed systems, and cloud architecture.",
-    },
-    {
-      name: "meta-learning",
-      label: "Meta Learning",
-      desc: "Capture insights about learning, thinking, and engineering growth across dimensions.",
-    },
-  ];
+  const [searchParams] = useSearchParams();
+  const currentSlug = searchParams.get("from");
+  const currentDimension = dimensionOrder.includes(currentSlug)
+    ? dimensionInfo[currentSlug]
+    : null;
 
   return (
     <PageShell className="lwl-dimensions">
@@ -88,21 +31,27 @@ function DimensionsPage() {
             </p>
 
             <h1 className="lwl-page-title">
-              Explore engineering
+              Choose a dimension
               <br />
-              through different dimensions.
+              to explore next.
             </h1>
           </div>
 
           <div className="lwl-page-hero-aside">
             <p className="lwl-lede">
               Every insight is organized by the engineering perspective
-              it strengthens—from software development and system design
-              to debugging, communication, and learning itself.
+              it strengthens. Select a dimension to open its overview.
             </p>
 
-            <p className="lwl-count" aria-label={`${dimensions.length} dimensions`}>
-              <strong>{dimensions.length}</strong>
+            {currentDimension && (
+              <p className="lwl-current-note">
+                Currently viewing <strong>{currentDimension.title}</strong>.
+                It is marked below.
+              </p>
+            )}
+
+            <p className="lwl-count" aria-label={`${dimensionOrder.length} dimensions`}>
+              <strong>{dimensionOrder.length}</strong>
               <span>dimensions</span>
             </p>
           </div>
@@ -116,37 +65,47 @@ function DimensionsPage() {
 
           <ul className="lwl-sheet">
 
-            {dimensions.map((dimension, index) => (
-              <Reveal
-                as="li"
-                key={dimension.name}
-                className="lwl-tile"
-                delay={(index % 3) * 70}
-              >
+            {dimensionOrder.map((slug, index) => {
+              const info = dimensionInfo[slug];
+              const isCurrent = slug === currentSlug;
 
-                <div className="lwl-tile-top">
-                  <span className="lwl-tile-no">
-                    {dimensionMeta[dimension.name]?.no}
-                  </span>
-                  <span className="lwl-tile-glyph" aria-hidden="true">
-                    {dimensionMeta[dimension.name]?.glyph}
-                  </span>
-                </div>
-
-                <h2>{dimension.label}</h2>
-
-                <p>{dimension.desc}</p>
-
-                <Link
-                  to={`/dimension/${dimension.name}`}
-                  className="lwl-tile-link"
-                  aria-label={`Explore Dimension: ${dimension.label}`}
+              return (
+                <Reveal
+                  as="li"
+                  key={slug}
+                  className={`lwl-tile ${isCurrent ? "is-current" : ""}`}
+                  delay={(index % 3) * 70}
                 >
-                  Explore Dimension <span aria-hidden="true">&rarr;</span>
-                </Link>
 
-              </Reveal>
-            ))}
+                  <div className="lwl-tile-top">
+                    <span className="lwl-tile-no">
+                      DIMENSION {dimensionMeta[slug].no}
+                    </span>
+                    <span className="lwl-tile-glyph" aria-hidden="true">
+                      {dimensionMeta[slug].glyph}
+                    </span>
+                  </div>
+
+                  <h2>{info.title}</h2>
+
+                  <p>{info.desc}</p>
+
+                  {isCurrent && (
+                    <p className="lwl-tile-badge">Current dimension</p>
+                  )}
+
+                  <Link
+                    to={`/dimension/${slug}`}
+                    className="lwl-tile-link"
+                    aria-label={`${isCurrent ? "Return to" : "Open"} dimension: ${info.title}`}
+                  >
+                    {isCurrent ? "Return to dimension" : "Open dimension"}{" "}
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+
+                </Reveal>
+              );
+            })}
 
           </ul>
 
@@ -167,10 +126,6 @@ function DimensionsPage() {
               to discover related ideas, connect concepts, and build
               understanding over time.
             </p>
-
-            <Link to="/" className="lwl-textlink">
-              <span aria-hidden="true">&larr;</span> Back To Home
-            </Link>
           </div>
 
         </div>

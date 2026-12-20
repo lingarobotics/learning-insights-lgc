@@ -2,22 +2,8 @@ import { Link } from "react-router-dom";
 
 import PageShell from "../components/SiteChrome";
 import Reveal from "../components/Reveal";
-import { dimensionMeta } from "../dimensionMeta";
-
-const dimensionIndex = [
-  { slug: "frontend", label: "Frontend" },
-  { slug: "programming-software-engineering", label: "Programming & Software Engineering" },
-  { slug: "dsa", label: "Data Structures & Algorithms" },
-  { slug: "projects", label: "Projects" },
-  { slug: "failures-and-fixes", label: "Failures & Fixes" },
-  { slug: "professional-communication", label: "Professional Communication" },
-  { slug: "dbms", label: "DBMS" },
-  { slug: "nosql", label: "NoSQL" },
-  { slug: "reasons-behind-thoughts", label: "Reasons Behind Thoughts" },
-  { slug: "ai-ml", label: "AI & ML" },
-  { slug: "cloud-concepts", label: "Cloud Concepts" },
-  { slug: "meta-learning", label: "Meta Learning" },
-];
+import { dimensionMeta, dimensionOrder } from "../dimensionMeta";
+import { dimensionInfo } from "../dimensionInfo";
 
 function Home() {
   return (
@@ -60,12 +46,9 @@ function Home() {
             </p>
 
             <div className="lwl-hero-actions">
-              <Link to="/dimensions" className="lwl-btn lwl-btn-primary">
-                Explore Insights <span aria-hidden="true">&rarr;</span>
-              </Link>
-              <Link to="/how-to-use-insights" className="lwl-btn lwl-btn-secondary">
-                Start Reading
-              </Link>
+              <a href="#dimension-index" className="lwl-btn lwl-btn-primary">
+                View the 12 dimensions <span aria-hidden="true">&rarr;</span>
+              </a>
             </div>
 
           </div>
@@ -112,10 +95,6 @@ function Home() {
                 projects, debugging, communication, and
                 engineering mindset.
               </p>
-
-              <Link to="/dimensions" className="lwl-btn lwl-btn-primary">
-                Explore Insights <span aria-hidden="true">&rarr;</span>
-              </Link>
             </div>
 
           </div>
@@ -123,7 +102,7 @@ function Home() {
       </Reveal>
 
       {/* DIMENSION INDEX */}
-      <Reveal as="section" className="lwl-index-section" aria-labelledby="home-index">
+      <Reveal as="section" id="dimension-index" className="lwl-index-section" aria-labelledby="home-index">
         <div className="lwl-container">
 
           <header className="lwl-section-head">
@@ -134,16 +113,16 @@ function Home() {
           </header>
 
           <ol className="lwl-toc">
-            {dimensionIndex.map((dimension) => (
-              <li key={dimension.slug}>
-                <Link to={`/dimension/${dimension.slug}`}>
+            {dimensionOrder.map((slug) => (
+              <li key={slug}>
+                <Link to={`/dimension/${slug}`}>
                   <span className="lwl-toc-no">
-                    {dimensionMeta[dimension.slug].no}
+                    DIMENSION {dimensionMeta[slug].no}
                   </span>
                   <span className="lwl-toc-glyph" aria-hidden="true">
-                    {dimensionMeta[dimension.slug].glyph}
+                    {dimensionMeta[slug].glyph}
                   </span>
-                  <span className="lwl-toc-name">{dimension.label}</span>
+                  <span className="lwl-toc-name">{dimensionInfo[slug].title}</span>
                   <span className="lwl-toc-arrow" aria-hidden="true">&rarr;</span>
                 </Link>
               </li>
@@ -191,9 +170,6 @@ function Home() {
               deeper engineering intuition.
             </p>
 
-            <Link to="/how-to-use-insights" className="lwl-textlink">
-              Start Reading <span aria-hidden="true">&rarr;</span>
-            </Link>
           </article>
 
         </div>

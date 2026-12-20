@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -144,7 +144,6 @@ function ImageViewer({ image, onClose }) {
 
 function InsightsPage() {
   const { name } = useParams();
-  const navigate = useNavigate();
 
   const [insightLoad, setInsightLoad] = useState({
     name,
@@ -399,8 +398,6 @@ function InsightsPage() {
               <nav className="lwl-crumbs" aria-label="Breadcrumb">
                 <Link to="/">Home</Link>
                 <span aria-hidden="true">/</span>
-                <Link to="/dimensions">Dimensions</Link>
-                <span aria-hidden="true">/</span>
                 <Link to={`/dimension/${name}`}>{dimensionLabel}</Link>
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">Insights</span>
@@ -419,6 +416,15 @@ function InsightsPage() {
                   {insights.length} {insights.length === 1 ? "insight" : "insights"}
                 </p>
               )}
+
+              <div className="lwl-hero-actions">
+                <Link
+                  to={`/dimensions?from=${name}`}
+                  className="lwl-btn lwl-btn-secondary lwl-btn-sm"
+                >
+                  Switch Dimension
+                </Link>
+              </div>
 
             </div>
           </section>
@@ -474,26 +480,6 @@ function InsightsPage() {
                 </ol>
               )}
 
-              {/* NAVIGATION */}
-              <div className="lwl-nav-row">
-
-                <button
-                  type="button"
-                  className="lwl-btn lwl-btn-secondary"
-                  onClick={() => navigate(`/dimension/${name}`)}
-                >
-                  <span aria-hidden="true">&larr;</span> Back To dimension
-                </button>
-
-                <button
-                  type="button"
-                  className="lwl-btn lwl-btn-secondary"
-                  onClick={() => navigate("/")}
-                >
-                  <span aria-hidden="true">&larr;</span> Home
-                </button>
-
-              </div>
 
             </div>
           </section>
@@ -613,18 +599,6 @@ function InsightsPage() {
                 </nav>
               )}
 
-              {/* BACK */}
-              <div className="lwl-reader-bottom">
-
-                <button
-                  type="button"
-                  className="lwl-btn lwl-btn-primary"
-                  onClick={() => setSelected(null)}
-                >
-                  <span aria-hidden="true">&larr;</span> Back To Insights
-                </button>
-
-              </div>
 
             </article>
 

@@ -4,7 +4,6 @@ import { Link, NavLink } from "react-router-dom";
 import "../redesign.css";
 
 const navItems = [
-  { to: "/dimensions", label: "Dimensions" },
   { to: "/why-this-exists", label: "Philosophy" },
   { to: "/how-to-use-insights", label: "Reading Guide" },
 ];
@@ -82,7 +81,6 @@ function SiteFooter() {
 
         <nav aria-label="Footer">
           <Link to="/">Home</Link>
-          <Link to="/dimensions">Dimensions</Link>
           <Link to="/why-this-exists">Philosophy</Link>
           <Link to="/how-to-use-insights">Reading Guide</Link>
         </nav>

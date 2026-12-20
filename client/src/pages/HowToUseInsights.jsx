@@ -1,188 +1,154 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+import PageShell from "../components/SiteChrome";
 
 function HowToUseInsights() {
-  const navigate = useNavigate();
-
   return (
-    <div className="app-container">
+    <PageShell className="lwl-guide-page">
 
-      {/* HERO */}
-      <div className="dimensions-hero">
+      <section className="lwl-page-hero">
+        <div className="lwl-container">
 
-        <p className="dimensions-tag">
-          Reading Approach
-        </p>
+          <nav className="lwl-crumbs" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Reading Guide</span>
+          </nav>
 
-        <h1 className="dimensions-title">
-          Don’t read insights
-          <br />
-          like content.
-        </h1>
+          <p className="lwl-label">
+            Reading Approach
+          </p>
 
-        <p className="dimensions-sub">
-          This system is designed to develop engineering understanding,
-          not passive consumption.
-        </p>
+          <h1 className="lwl-page-title">
+            Don’t read insights
+            <br />
+            like content.
+          </h1>
 
-      </div>
+          <p className="lwl-lede">
+            This system is designed to develop engineering understanding,
+            not passive consumption.
+          </p>
 
-      {/* SECTION 1 */}
-      <div className="dimension-section-card">
+        </div>
+      </section>
 
-        <h2>
-          The wrong way to approach insights
-        </h2>
+      <section className="lwl-guide">
+        <div className="lwl-container">
+          <div className="lwl-prose lwl-guide-prose">
 
-        <p>
-          Most people consume technical content passively:
-        </p>
+            <section className="lwl-guide-section">
+              <h2>The wrong way to approach insights</h2>
 
-        <ul>
-          <li>Scrolling quickly</li>
-          <li>Memorizing terms</li>
-          <li>Looking only for answers</li>
-          <li>Ignoring why systems behave that way</li>
-        </ul>
+              <p>Most people consume technical content passively:</p>
 
-        <p>
-          That creates short-term familiarity,
-          but not engineering understanding.
-        </p>
+              <ul>
+                <li>Scrolling quickly</li>
+                <li>Memorizing terms</li>
+                <li>Looking only for answers</li>
+                <li>Ignoring why systems behave that way</li>
+              </ul>
 
-      </div>
+              <p>
+                That creates short-term familiarity,
+                but not engineering understanding.
+              </p>
+            </section>
 
-      {/* SECTION 2 */}
-      <div className="dimension-section-card">
+            <section className="lwl-guide-section">
+              <h2>What to focus on while reading</h2>
 
-        <h2>
-          What to focus on while reading
-        </h2>
+              <p>Each insight should be approached as:</p>
 
-        <p>
-          Each insight should be approached as:
-        </p>
+              <ul>
+                <li>A system realization</li>
+                <li>A debugging lesson</li>
+                <li>An engineering perspective</li>
+                <li>A reasoning process</li>
+              </ul>
 
-        <ul>
-          <li>A system realization</li>
-          <li>A debugging lesson</li>
-          <li>An engineering perspective</li>
-          <li>A reasoning process</li>
-        </ul>
+              <p>Instead of asking:</p>
 
-        <p>
-          Instead of asking:
-        </p>
+              <blockquote>
+                “What is the answer?”
+              </blockquote>
 
-        <blockquote>
-          “What is the answer?”
-        </blockquote>
+              <p>Focus on:</p>
 
-        <p>
-          Focus on:
-        </p>
+              <ul>
+                <li>Why the realization happened</li>
+                <li>What assumptions failed</li>
+                <li>What system behavior caused it</li>
+                <li>How the understanding evolved</li>
+              </ul>
+            </section>
 
-        <ul>
-          <li>Why the realization happened</li>
-          <li>What assumptions failed</li>
-          <li>What system behavior caused it</li>
-          <li>How the understanding evolved</li>
-        </ul>
+            <section className="lwl-guide-section">
+              <h2>Read across dimensions intentionally</h2>
 
-      </div>
+              <p>Different dimensions represent different engineering layers.</p>
 
-      {/* SECTION 3 */}
-      <div className="dimension-section-card">
+              <p>For example:</p>
 
-        <h2>
-          Read across dimensions intentionally
-        </h2>
+              <ul>
+                <li>Failures & Fixes → debugging thinking</li>
+                <li>Frontend → UI and rendering understanding</li>
+                <li>Projects → architectural realization</li>
+                <li>DSA → scalability and problem reasoning</li>
+                <li>Reasons Behind Thoughts → mindset formation</li>
+              </ul>
 
-        <p>
-          Different dimensions represent different engineering layers.
-        </p>
+              <p>The goal is not isolated learning.</p>
 
-        <p>
-          For example:
-        </p>
+              <blockquote>
+                The goal is connected engineering understanding.
+              </blockquote>
+            </section>
 
-        <ul>
-          <li>Failures & Fixes → debugging thinking</li>
-          <li>Frontend → UI and rendering understanding</li>
-          <li>Projects → architectural realization</li>
-          <li>DSA → scalability and problem reasoning</li>
-          <li>Reasons Behind Thoughts → mindset formation</li>
-        </ul>
+            <section className="lwl-guide-section">
+              <h2>Extract patterns, not isolated facts</h2>
 
-        <p>
-          The goal is not isolated learning.
-        </p>
+              <p>A single insight is useful.</p>
 
-        <blockquote>
-          The goal is connected engineering understanding.
-        </blockquote>
+              <p>But repeated patterns across insights matter more.</p>
 
-      </div>
+              <ul>
+                <li>How failures repeat</li>
+                <li>How assumptions break</li>
+                <li>How systems interact</li>
+                <li>How architecture influences behavior</li>
+                <li>How debugging changes understanding</li>
+              </ul>
 
-      {/* SECTION 4 */}
-      <div className="dimension-section-card">
+              <p>
+                Over time,
+                those patterns become engineering intuition.
+              </p>
+            </section>
 
-        <h2>
-          Extract patterns, not isolated facts
-        </h2>
+            <section className="lwl-guide-final">
+              <h2>Final Understanding</h2>
 
-        <p>
-          A single insight is useful.
-        </p>
+              <p>This platform is not designed for passive reading.</p>
 
-        <p>
-          But repeated patterns across insights matter more.
-        </p>
+              <p>It is designed to help transform:</p>
 
-        <ul>
-          <li>How failures repeat</li>
-          <li>How assumptions break</li>
-          <li>How systems interact</li>
-          <li>How architecture influences behavior</li>
-          <li>How debugging changes understanding</li>
-        </ul>
+              <blockquote>
+                learning into reusable engineering understanding.
+              </blockquote>
 
-        <p>
-          Over time,
-          those patterns become engineering intuition.
-        </p>
+              <div className="lwl-hero-actions">
+                <Link to="/" className="lwl-btn lwl-btn-primary">
+                  <span aria-hidden="true">&larr;</span> Back To Home
+                </Link>
+              </div>
+            </section>
 
-      </div>
+          </div>
+        </div>
+      </section>
 
-      {/* FINAL */}
-      <div className="dimensions-footer">
-
-        <h2>
-          Final Understanding
-        </h2>
-
-        <p>
-          This platform is not designed for passive reading.
-        </p>
-
-        <p>
-          It is designed to help transform:
-        </p>
-
-        <blockquote>
-          learning into reusable engineering understanding.
-        </blockquote>
-
-        <button
-          className="button"
-          style={{ marginTop: "2rem" }}
-          onClick={() => navigate("/")}
-        >
-          Back To Home
-        </button>
-
-      </div>
-
-    </div>
+    </PageShell>
   );
 }
 
