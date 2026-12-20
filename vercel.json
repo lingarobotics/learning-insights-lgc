@@ -9,8 +9,12 @@
   },
   "routes": [
     {
+      "src": "/api/insights/([^/]+)",
+      "dest": "/api/insights/[dimension].js?dimension=$1"
+    },
+    {
       "src": "/api/(.*)",
-      "dest": "/api/$1"
+      "status": 404
     },
     {
       "handle": "filesystem"

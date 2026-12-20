@@ -37,6 +37,9 @@ The root `vercel.json` must keep `client/public/insights/**` included in the
 `api/**/*.js` function bundle. The function reads these files at runtime; without
 them, the API reports `INSIGHTS_CONTENT_NOT_BUNDLED` instead of silently
 returning an empty archive.
+The `/api/insights/:dimension` route must target the dynamic function entrypoint
+directly; unknown `/api/*` paths return 404 rather than falling through to the
+SPA's `index.html`.
 
 ---
 

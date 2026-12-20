@@ -32,7 +32,10 @@ function InsightsPage() {
         try {
           data = await res.json();
         } catch {
-          throw new Error(`The insights API returned an invalid response (HTTP ${res.status}).`);
+          const contentType = res.headers.get("content-type") || "unknown content type";
+          throw new Error(
+            `The insights API returned ${contentType} instead of JSON (HTTP ${res.status}).`
+          );
         }
 
         if (!res.ok) {
