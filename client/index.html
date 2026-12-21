@@ -52,7 +52,7 @@
   </head>
 
   <body>
-    <div id="lwl-splash" class="lwl-splash" role="status" aria-label="Loading Learn With Linga">
+    <div id="lwl-splash" class="lwl-splash">
       <div class="lwl-splash-grid" aria-hidden="true"></div>
       <span class="lwl-splash-tick is-tl" aria-hidden="true"></span>
       <span class="lwl-splash-tick is-tr" aria-hidden="true"></span>
@@ -80,18 +80,30 @@
       </div>
 
       <div class="lwl-splash-foot">
-        <div class="lwl-splash-progress" aria-hidden="true">
-          <span></span>
+        <div class="lwl-splash-meter">
+          <div
+            class="lwl-splash-progress"
+            role="progressbar"
+            aria-label="Loading progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            data-splash-track
+          >
+            <span data-splash-fill></span>
+          </div>
+          <p class="lwl-splash-percent" data-splash-percent aria-hidden="true">0%</p>
         </div>
-        <p class="lwl-splash-status">Preparing the archive</p>
+        <p class="lwl-splash-status" role="status" data-splash-message>Loading Insights...</p>
       </div>
     </div>
 
     <div id="root" inert></div>
 
     <script>
-      // Fallback if the application script never runs, so the page is never stuck behind the splash.
+      // Fallback if the application never mounts, so the page is never stuck behind the splash.
       setTimeout(function () {
+        if (document.documentElement.dataset.lwlReady) return;
         var splash = document.getElementById("lwl-splash");
         if (!splash) return;
         splash.remove();

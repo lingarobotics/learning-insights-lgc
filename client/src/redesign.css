@@ -2376,6 +2376,7 @@ html.lwl-cursor-custom * {
 .lwl-search-retry {
   align-self: flex-start;
 }
+
 /* ---------- Launch screen (static shell in index.html) ---------- */
 
 .lwl-loading {
@@ -2396,11 +2397,12 @@ html.lwl-cursor-custom * {
   background: #0b0d11;
   color: #f0ebe1;
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  transition: opacity 0.45s ease;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 .lwl-splash.is-leaving {
-  opacity: 0;
+  clip-path: inset(0 0 100% 0);
   pointer-events: none;
 }
 
@@ -2415,6 +2417,7 @@ html.lwl-cursor-custom * {
   -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
   mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
   pointer-events: none;
+  animation: lwl-splash-fade 1.2s ease backwards;
 }
 
 .lwl-splash-tick {
@@ -2422,12 +2425,28 @@ html.lwl-cursor-custom * {
   width: 18px;
   height: 18px;
   border: 0 solid #4b5465;
+  animation: lwl-splash-fade 0.8s ease 0.2s backwards;
 }
 
 .lwl-splash-tick.is-tl { left: 1rem; top: 1rem; border-top-width: 2px; border-left-width: 2px; }
 .lwl-splash-tick.is-tr { right: 1rem; top: 1rem; border-top-width: 2px; border-right-width: 2px; }
 .lwl-splash-tick.is-bl { left: 1rem; bottom: 1rem; border-bottom-width: 2px; border-left-width: 2px; }
 .lwl-splash-tick.is-br { right: 1rem; bottom: 1rem; border-bottom-width: 2px; border-right-width: 2px; }
+
+.lwl-splash-top,
+.lwl-splash-stage,
+.lwl-splash-copy,
+.lwl-splash-foot {
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.lwl-splash.is-leaving .lwl-splash-top,
+.lwl-splash.is-leaving .lwl-splash-stage,
+.lwl-splash.is-leaving .lwl-splash-copy,
+.lwl-splash.is-leaving .lwl-splash-foot {
+  opacity: 0;
+  transform: translateY(-2.5rem);
+}
 
 .lwl-splash-top {
   position: relative;
@@ -2443,6 +2462,7 @@ html.lwl-cursor-custom * {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #9aa3b2;
+  animation: lwl-splash-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards;
 }
 
 .lwl-splash-stage {
@@ -2458,6 +2478,7 @@ html.lwl-cursor-custom * {
   inset: 2%;
   border: 1px solid #4b5465;
   border-radius: 50%;
+  animation: lwl-splash-ring-in 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards;
 }
 
 .lwl-splash-ring::before {
@@ -2483,7 +2504,7 @@ html.lwl-cursor-custom * {
   width: min(46vw, 170px);
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.18));
+  animation: lwl-splash-glide 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
 }
 
 .lwl-splash-face-top,
@@ -2498,7 +2519,7 @@ html.lwl-cursor-custom * {
   stroke: #0b0d11;
   stroke-width: 0.8;
   stroke-linejoin: round;
-  animation: lwl-splash-unfold-top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  animation: lwl-splash-unfold-top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s both;
 }
 
 .lwl-splash-face-bottom {
@@ -2506,7 +2527,7 @@ html.lwl-cursor-custom * {
   stroke: #0b0d11;
   stroke-width: 0.8;
   stroke-linejoin: round;
-  animation: lwl-splash-unfold-bottom 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+  animation: lwl-splash-unfold-bottom 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both;
 }
 
 .lwl-splash-crease {
@@ -2516,8 +2537,7 @@ html.lwl-cursor-custom * {
   stroke-width: 0.6;
   stroke-linecap: round;
   stroke-dasharray: 16;
-  stroke-dashoffset: 16;
-  animation: lwl-splash-draw 0.6s ease 0.05s forwards;
+  animation: lwl-splash-draw 0.6s ease 0.35s both;
 }
 
 .lwl-splash-copy {
@@ -2525,6 +2545,7 @@ html.lwl-cursor-custom * {
   justify-items: center;
   gap: 0.6rem;
   text-align: center;
+  animation: lwl-splash-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s backwards;
 }
 
 .lwl-splash-copy img {
@@ -2551,12 +2572,21 @@ html.lwl-cursor-custom * {
 .lwl-splash-foot {
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
+  gap: 0.9rem;
+  width: min(360px, 100%);
+}
+
+.lwl-splash-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  animation: lwl-splash-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
 }
 
 .lwl-splash-progress {
   position: relative;
-  width: min(220px, 60vw);
+  flex: 1;
   height: 2px;
   overflow: hidden;
   background: #2a303b;
@@ -2564,21 +2594,52 @@ html.lwl-cursor-custom * {
 
 .lwl-splash-progress span {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
+  inset: 0;
   background: #ffd23f;
-  animation: lwl-splash-sweep 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.lwl-splash-percent {
+  min-width: 3.2ch;
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #f0ebe1;
 }
 
 .lwl-splash-status {
+  min-height: 1.2em;
   margin: 0;
   font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #9aa3b2;
+  animation: lwl-splash-fade 0.7s ease 1.1s backwards;
+}
+
+@keyframes lwl-splash-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lwl-splash-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lwl-splash-ring-in {
+  from { opacity: 0; transform: scale(0.94) rotate(-10deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lwl-splash-glide {
+  from { opacity: 0; transform: translate(-16px, 8px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes lwl-splash-unfold-top {
@@ -2592,29 +2653,85 @@ html.lwl-cursor-custom * {
 }
 
 @keyframes lwl-splash-draw {
+  from { stroke-dashoffset: 16; }
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes lwl-splash-sweep {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(260%); }
-}
-
-@media (max-width: 560px) {
+@media (max-width: 480px) {
   .lwl-splash-top {
     justify-content: center;
     text-align: center;
   }
 }
 
+/* ---------- Page and view transitions ---------- */
+
+.lwl-route {
+  animation: lwl-route-enter 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.lwl-reader {
+  animation: lwl-view-enter 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.lwl-archive {
+  animation: lwl-view-fade 0.32s ease backwards;
+}
+
+@keyframes lwl-route-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lwl-view-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lwl-view-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lwl-splash,
-  .lwl-splash * {
+  .lwl-splash *,
+  .lwl-splash *::before,
+  .lwl-splash *::after {
     animation: none !important;
-    transition: none !important;
+  }
+
+  .lwl-splash {
+    clip-path: none;
+    transition: opacity 0.25s linear;
+  }
+
+  .lwl-splash.is-leaving {
+    opacity: 0;
+  }
+
+  .lwl-splash-top,
+  .lwl-splash-stage,
+  .lwl-splash-copy,
+  .lwl-splash-foot {
+    transition: none;
+  }
+
+  .lwl-splash.is-leaving .lwl-splash-top,
+  .lwl-splash.is-leaving .lwl-splash-stage,
+  .lwl-splash.is-leaving .lwl-splash-copy,
+  .lwl-splash.is-leaving .lwl-splash-foot {
+    opacity: 1;
+    transform: none;
   }
 
   .lwl-splash-crease {
     stroke-dashoffset: 0;
+  }
+
+  .lwl-route,
+  .lwl-reader,
+  .lwl-archive {
+    animation: none;
   }
 }

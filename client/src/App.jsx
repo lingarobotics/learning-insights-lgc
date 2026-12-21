@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 
 import Home from "./pages/Home";
@@ -9,17 +9,15 @@ import WhyThisExists from "./pages/WhyThisExists";
 import HowToUseInsights from "./pages/HowToUseInsights";
 
 import EngineeringCursor from "./components/EngineeringCursor";
-import { dismissSplash, waitForStartup } from "./startup";
+import { reportAppMounted } from "./startup";
 
 import "./index.css";
 
-function App() {
-  useEffect(() => {
-    waitForStartup().then(dismissSplash);
-  }, []);
+function AppRoutes() {
+  const { pathname } = useLocation();
 
   return (
-    <BrowserRouter>
+    <div key={pathname} className="lwl-route">
       <Routes>
 
         {/* HOME */}
@@ -59,7 +57,18 @@ function App() {
         />
 
       </Routes>
+    </div>
+  );
+}
 
+function App() {
+  useEffect(() => {
+    reportAppMounted();
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <AppRoutes />
       <EngineeringCursor />
     </BrowserRouter>
   );
