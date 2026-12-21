@@ -1,6 +1,7 @@
 import { useLocation, useParams, Link } from "react-router-dom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import PageShell from "../components/SiteChrome";
 import HighlightedText from "../components/HighlightedText";
@@ -671,9 +672,14 @@ function InsightsPage() {
                     tabIndex={-1}
                     className="lwl-section"
                   >
-                    <ReactMarkdown components={markdownComponents}>
+                    
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={markdownComponents}
+                    >
                       {linkifyBareUrls(section)}
                     </ReactMarkdown>
+                    
                   </section>
                 ))}
 
