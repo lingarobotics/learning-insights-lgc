@@ -3,6 +3,52 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useRef } fr
 import ReactMarkdown from "react-markdown";
 
 import PageShell from "../components/SiteChrome";
+import {
+  containsKeyword,
+  keywordExcerpt,
+  markdownToPlainText,
+  splitByKeyword,
+} from "../insightSearch";
+
+function InsightSearch({ value, onChange, matchCount, total }) {
+  const status =
+    matchCount === null
+      ? ""
+      : `${matchCount} of ${total} ${total === 1 ? "insight" : "insights"} matched`;
+
+  return (
+    <div className="lwl-search" role="search">
+      <label className="lwl-search-label" htmlFor="lwl-insight-search">
+        Search insights
+      </label>
+      <div className="lwl-search-field">
+        <input
+          id="lwl-insight-search"
+          type="search"
+          className="lwl-search-input"
+          value={value}
+          placeholder="Title, dimension or article text"
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby="lwl-insight-search-status"
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {value !== "" && (
+          <button
+            type="button"
+            className="lwl-btn lwl-btn-secondary lwl-btn-sm"
+            onClick={() => onChange("")}
+          >
+            Clear search
+          </button>
+        )}
+      </div>
+      <p id="lwl-insight-search-status" className="lwl-search-status" role="status">
+        {status}
+      </p>
+    </div>
+  );
+}
 
 function InsightImage({ src, alt, onOpen }) {
   const [failed, setFailed] = useState(false);
@@ -157,6 +203,8 @@ function InsightsPage() {
   const loadError = isCurrentDimension ? insightLoad.error : "";
   const [selectionState, setSelectionState] = useState({ name, item: null });
   const selected = selectionState.name === name ? selectionState.item : null;
+  const [searchState, setSearchState] = useState({ name, query: "" });
+  const query = searchState.name === name ? searchState.query : "";
   const [imageViewerState, setImageViewerState] = useState({ name, image: null });
   const zoomImage = imageViewerState.name === name ? imageViewerState.image : null;
 
@@ -175,6 +223,7 @@ function InsightsPage() {
     currentDimensionRef.current = name;
     setSelectionState({ name, item: null });
     setImageViewerState({ name, image: null });
+    setSearchState({ name, query: "" });
     sectionRefs.current = [];
     rowRefs.current = [];
     lastOpenedIndex.current = null;
@@ -349,6 +398,29 @@ function InsightsPage() {
   };
 
   const dimensionLabel = name.replace(/-/g, " ");
+  const plainTexts = insightLoad.insights.map((item) => markdownToPlainText(item.content));
+  const updateQuery = (value) => setSearchState({ name, query: value });
+  const searchTerm = query.trim();
+  const searchResults = searchTerm
+    ? insights.reduce((results, item, index) => {
+        const title = formatTitle(item.title);
+        const inTitle = containsKeyword(title, searchTerm);
+        const inDimension =
+          containsKeyword(dimensionLabel, searchTerm) || containsKeyword(name, searchTerm);
+        const excerpt = keywordExcerpt(plainTexts[index], searchTerm);
+
+        if (!inTitle && !inDimension && !excerpt) return results;
+
+        const where = [
+          inTitle && "title",
+          inDimension && "dimension",
+          excerpt && "article text",
+        ].filter(Boolean);
+
+        results.push({ item, index, title, date: formatDate(item.title), excerpt, where });
+        return results;
+      }, [])
+    : null;
   const sections = selected ? getSections(selected.content) : [];
   const selectedIndex = selected ? insights.indexOf(selected) : -1;
   const previousInsight = selectedIndex > 0 ? insights[selectedIndex - 1] : null;
@@ -468,34 +540,97 @@ function InsightsPage() {
                   <span>No insights are available for this dimension yet.</span>
                 </p>
               ) : (
-                <ol className="lwl-archive-list">
-                  {insights.map((item, index) => (
-                    <li key={index}>
-                      <button
-                        type="button"
-                        ref={(el) => (rowRefs.current[index] = el)}
-                        className="lwl-archive-row"
-                        onClick={() => openInsight(item, index)}
-                      >
-                        <span className="lwl-archive-no">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
+                <>
+                  <InsightSearch
+                    value={query}
+                    onChange={updateQuery}
+                    matchCount={searchResults ? searchResults.length : null}
+                    total={insights.length}
+                  />
 
-                        <span className="lwl-archive-date">
-                          {formatDate(item.title) || ""}
-                        </span>
+                  {searchResults && searchResults.length === 0 && (
+                    <p className="lwl-status" role="status">
+                      <strong>No insights match &ldquo;{searchTerm}&rdquo;</strong>
+                      <span>Try a different keyword, or clear the search to see the full archive.</span>
+                    </p>
+                  )}
 
-                        <span className="lwl-archive-title">
-                          {formatTitle(item.title)}
-                        </span>
+                  {searchResults && searchResults.length > 0 && (
+                    <ol className="lwl-archive-list">
+                      {searchResults.map(({ item, index, title, date, excerpt, where }) => (
+                        <li key={index}>
+                          <button
+                            type="button"
+                            ref={(el) => (rowRefs.current[index] = el)}
+                            className="lwl-archive-row"
+                            onClick={() => openInsight(item, index)}
+                          >
+                            <span className="lwl-archive-no">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
 
-                        <span className="lwl-archive-open">
-                          Open <span aria-hidden="true">&rarr;</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+                            <span className="lwl-archive-date">{date || ""}</span>
+
+                            <span className="lwl-archive-title">
+                              {title}
+                              <span className="lwl-search-where">
+                                Matched in {where.join(", ")}
+                              </span>
+                              {excerpt && (
+                                <span className="lwl-search-excerpt">
+                                  {excerpt.leading && "… "}
+                                  {splitByKeyword(excerpt.text, searchTerm).map((part, partIndex) =>
+                                    partIndex % 2 === 1 ? (
+                                      <mark key={partIndex}>{part}</mark>
+                                    ) : (
+                                      part
+                                    )
+                                  )}
+                                  {excerpt.trailing && " …"}
+                                </span>
+                              )}
+                            </span>
+
+                            <span className="lwl-archive-open">
+                              Open <span aria-hidden="true">&rarr;</span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  {!searchResults && (
+                    <ol className="lwl-archive-list">
+                      {insights.map((item, index) => (
+                        <li key={index}>
+                          <button
+                            type="button"
+                            ref={(el) => (rowRefs.current[index] = el)}
+                            className="lwl-archive-row"
+                            onClick={() => openInsight(item, index)}
+                          >
+                            <span className="lwl-archive-no">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+
+                            <span className="lwl-archive-date">
+                              {formatDate(item.title) || ""}
+                            </span>
+
+                            <span className="lwl-archive-title">
+                              {formatTitle(item.title)}
+                            </span>
+
+                            <span className="lwl-archive-open">
+                              Open <span aria-hidden="true">&rarr;</span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </>
               )}
 
 

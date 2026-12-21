@@ -9,6 +9,7 @@ import WhyThisExists from "./pages/WhyThisExists";
 import HowToUseInsights from "./pages/HowToUseInsights";
 
 import SplashScreen from "./components/SplashScreen";
+import EngineeringCursor from "./components/EngineeringCursor";
 
 import "./index.css";
 
@@ -75,6 +76,8 @@ function App() {
         />
 
       </Routes>
+
+      <EngineeringCursor />
     </BrowserRouter>
   );
 }
