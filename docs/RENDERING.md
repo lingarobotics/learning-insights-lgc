@@ -1,281 +1,122 @@
-# Rendering — Markdown to UI Pipeline
+# Rendering — Markdown to Editorial Interface
 
----
+**Documentation baseline: v2.0.0**
 
-## 1. Overview
+## 1. Purpose
 
-The Learn With Linga system is built on a markdown-driven rendering model.
+This document explains how an insight moves from a Markdown file to the visible article list and reader. It separates content responsibilities from presentation responsibilities so that article authors do not need to understand the full React component tree to write an insight, and frontend contributors do not need to duplicate article content in code.
 
-Content is written in markdown and dynamically converted into UI.
+## 2. Rendering pipeline
 
-Rendering is handled by:
+![Content rendering pipeline](assets/diagrams/content-to-reader-architecture.svg)
 
-- React (UI layer)  
-- ReactMarkdown (parser)  
-- CSS (layout and control)  
+1. An author creates or updates a Markdown file in a dimension's `insights/` directory.
+2. The existing serverless endpoint reads the file as text.
+3. The endpoint includes the Markdown string in the dimension collection JSON.
+4. The frontend receives the collection through `loadInsightCollection`.
+5. The selected article's Markdown is supplied to ReactMarkdown.
+6. ReactMarkdown creates React elements according to its parser and component mappings.
+7. The page components and CSS determine the final editorial layout.
 
----
+The API does not convert Markdown to HTML. The frontend owns Markdown rendering.
 
-## 2. Rendering Pipeline
+## 3. Article list versus article reader
 
-The full flow:
+The Insights route has two states:
 
-1. Markdown file is created  
-2. API reads file as text  
-3. Content sent as JSON  
-4. Frontend receives content  
-5. ReactMarkdown parses markdown  
-6. UI is rendered  
-7. CSS controls final appearance  
+### List state
 
----
+The list state is designed for scanning. It presents article titles, date information, excerpts, match details and actions to open an article. The local search filters the current dimension's collection.
 
-## 3. Markdown Rendering
+### Reader state
 
-Rendering uses:
+The reader state presents one selected article. The reader can render Markdown headings, paragraphs, lists, code blocks, links and images through ReactMarkdown and the configured component mapping. The surrounding interface provides section navigation, reading progress, article paging and image enlargement.
 
+The list and reader use the same fetched collection. Selecting an article does not create a new API request.
 
-ReactMarkdown
+## 4. Section-based presentation
 
+The reader identifies level-two Markdown headings as section boundaries so it can create section navigation and present content in a structured reading layout. The current implementation uses a string split based on a newline followed by `## `.
 
-Key behavior:
+This is a presentation convenience, not a complete Markdown parser. It assumes the heading marker is a real Markdown heading. A heading-looking line inside a fenced code block could be mistaken for a section boundary. Authors should avoid relying on such a line being preserved as a code example until the section parser is made fence-aware.
 
-- Converts markdown → HTML elements  
-- Preserves structure  
-- Supports headings, lists, images  
+The section structure should not change the semantic meaning of the article. It is a reader presentation layer over the original Markdown text.
 
----
+## 5. ReactMarkdown and component mappings
 
-## 4. Section-Based Rendering
+`InsightsPage.jsx` supplies component mappings for selected Markdown elements. These mappings allow the application to:
 
-To enable animated UI, content is split into sections.
+- open article links in a new browsing context with appropriate relationship attributes;
+- render article images through the custom image component;
+- provide an accessible button to open the image viewer;
+- render code blocks with a focusable container;
+- wrap tables in a horizontally navigable region when table elements are produced by the Markdown parser.
 
-Method used:
+A component mapping only controls how an element is rendered after the parser produces that element. It does not automatically add parser extensions. For example, GFM table syntax requires the relevant Markdown parser plugin to be configured before a table mapping can receive a table node.
 
-
-split(/(?=\n## )/)
-
-
-This ensures:
-
-- each `##` becomes a separate section  
-- structure is preserved  
-- markdown is not broken  
-
-Each section is rendered as a card.
-
----
-
-## 5. UI Layout Model
-
-Each section becomes:
-
-- a card container  
-- alternating left/right layout  
-- animated on scroll  
-
-This creates:
-
-- visual separation  
-- readable structure  
-- controlled flow  
-
----
-
-## 6. Image Rendering System
+## 6. Images
 
 ### Storage
 
-Images are stored in:
+Public article images are stored under:
 
-
+```text
 client/public/images/
+```
 
+A Markdown reference uses a public-root path, for example:
 
----
+```md
+![Description of the evidence](/images/images-from-learning/example.png)
+```
 
-### Markdown Reference
+The referenced file must exist at the matching path under `client/public/`.
 
-Images are used like:
+### Presentation
 
+The custom image component provides a constrained preview and an interaction to open the image viewer. The viewer supports closing with the keyboard and returning focus to the triggering control. Images should include useful alt text; filenames are not a substitute for descriptive alternative text.
 
-/images/...
+### Documentation screenshots
 
+Current UI screenshots belong under `docs/assets/screenshots/`. They are distinct from article evidence under `client/public/images/` and historical debugging evidence. Do not place a documentation screenshot path in an insight unless the image is also intentionally part of the public article content.
 
----
+## 7. Code examples and links
 
-### Rendering Behavior
+Code blocks should preserve the author's source text. Any preprocessing that transforms ordinary prose links must avoid changing fenced code blocks. When documenting a rendering transformation, distinguish between the raw Markdown source and the rendered output.
 
-Images are:
+Code examples should specify a language where practical:
 
-- rendered inside section cards  
-- resized using CSS  
-- clickable for zoom  
+````md
+```java
+System.out.println("Hello");
+```
+````
 
----
+## 8. CSS and editorial layout
 
-## 7. Failure — Image not visible
+Markdown describes document structure. CSS and React components determine presentation, including:
 
-![Image rendering issue](assets/images/rendering-issue-happened-due-to-css-image-isthere-but-not-shown.png)
+- typography and content width;
+- section spacing and separators;
+- code block appearance;
+- image preview sizing;
+- responsive layout;
+- focus states and interaction feedback;
+- motion and reduced-motion behaviour.
 
-### What happened
+This separation allows the visual design to evolve without rewriting every insight file.
 
-- Image existed  
-- Click worked (zoom opened)  
-- But image not visible  
+## 9. Rendering quality principles
 
-### Root cause
+- Preserve the author's meaning and code.
+- Do not convert untrusted Markdown into arbitrary HTML.
+- Keep images within the reading column and provide an enlargement path.
+- Ensure code remains selectable and readable on narrow screens.
+- Make wide tables navigable without forcing the whole page to overflow.
+- Keep heading hierarchy meaningful.
+- Test long articles, short articles, articles with images, and articles with code.
+- Verify the result in a browser; Markdown source alone cannot reveal layout defects.
 
-CSS caused visual suppression:
+## 10. Known implementation boundaries
 
-- blur applied  
-- opacity reduced  
-- layout constraints  
-
-### Fix
-
-Adjusted CSS:
-
-- removed excessive blur  
-- increased visibility  
-- ensured proper sizing  
-
----
-
-## 8. Failure — Image too large
-
-![Image size issue](assets/images/css-style-making-issue-image-so-big-after-rendering-issue-be-solved-for-project-insights-on-26-03.png)
-
-### Problem
-
-- Image filled entire card  
-- Broke layout  
-
-### Cause
-
-No controlled width.
-
-### Fix
-
-Implemented:
-
-- fixed preview size  
-- responsive scaling  
-- zoom for full view  
-
----
-
-## 9. Final Image Strategy
-
-Images now follow:
-
-- small preview inside card  
-- edge-aligned layout (desktop)  
-- clean layout (mobile)  
-- click to zoom  
-
----
-
-## 10. CSS Control Layer
-
-Rendering is not fully controlled by markdown.
-
-CSS defines:
-
-- spacing  
-- alignment  
-- image size  
-- responsiveness  
-
-This separation ensures:
-
-- markdown stays simple  
-- UI stays consistent  
-
----
-
-## 11. Mobile Rendering Fix
-
-Problem:
-
-- images overflowed  
-- blur reduced clarity  
-
-Fix:
-
-- width set to 100%  
-- blur removed  
-- spacing adjusted  
-
-Result:
-
-- clean mobile view  
-- readable content  
-
----
-
-## 12. Divider Issue (---)
-
-Markdown:
-
-
-Rendered as `<hr>`.
-
-### Problem
-
-- unwanted separators  
-- broke visual flow  
-
-### Fix
-
-CSS rule applied:
-
-- hide `<hr>`  
-
----
-
-## 13. Key Rendering Rules
-
-### Rule 1 — Do not break markdown structure
-
-Avoid unsafe parsing.
-
----
-
-### Rule 2 — Keep rendering logic separate
-
-- markdown → structure  
-- CSS → appearance  
-
----
-
-### Rule 3 — Always test in browser
-
-Rendering issues are visual.
-
-Use:
-- DevTools  
-- real device testing  
-
----
-
-### Rule 4 — Control images via CSS
-
-Do not rely on markdown for layout.
-
----
-
-## 14. Final Understanding
-
-Rendering is not just parsing markdown.
-
-It is:
-
-- structuring content  
-- controlling layout  
-- managing responsiveness  
-- ensuring readability  
-
-If any layer fails:
-
-Content may exist — but not be visible or usable
+This document describes the current rendering approach, not an assertion that every Markdown extension is enabled. The active ReactMarkdown plugin configuration determines which Markdown extensions are supported. A custom table wrapper does not itself enable GitHub Flavored Markdown. Similarly, section splitting is a lightweight string operation and is not a complete Markdown AST transformation.

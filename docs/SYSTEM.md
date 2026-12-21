@@ -1,259 +1,107 @@
-# System — Learn With Linga (Insights Engine)
+# System — Runtime Behaviour
 
----
+**Documentation baseline: v2.0.0**
 
 ## 1. Overview
 
-Learn With Linga is a markdown-driven insights system.
+Learn With Linga is a client-rendered React application backed by one dimension-scoped serverless content endpoint. The application reads Markdown collections, manages browsing and reader state in the frontend, and renders article content through ReactMarkdown.
 
-It converts structured markdown files into a readable, animated UI.
+The system is intentionally not a database-backed content platform. Markdown files are the canonical article source, and the existing API is the retrieval boundary.
 
-The system is designed to:
+## 2. Startup lifecycle
 
-- separate content from UI  
-- enable fast writing (markdown-first)  
-- render structured insights dynamically  
-- maintain a clean reading experience  
+The frontend entry point is `client/src/main.jsx`. It invokes the startup splash lifecycle before mounting the React application. The React tree is then mounted through the application entry point, and `App.jsx` reports that the application has mounted.
 
----
+`client/src/startup.js` coordinates the splash presentation and readiness signals. The splash is a startup experience; route navigation is handled by React Router and should not restart the application startup lifecycle.
 
-## 2. Core Idea
+The startup screen should be understood as a presentation around application initialization. It does not mean all twelve insight collections have been downloaded. Collections are retrieved when a dimension page needs them or when the reader submits a Home global search.
 
-The system works on a simple principle:
+## 3. Application composition
 
-> Write once in markdown → render dynamically in UI
+`App.jsx` creates the BrowserRouter and declares the supported routes. It composes the shared cursor enhancement and the route content. The route wrapper uses the current pathname as its key, so a pathname change creates a new route subtree.
 
-There is no manual UI building per insight.
+The shared site chrome is implemented in `SiteChrome.jsx` and provides consistent header, footer and responsive navigation. Page-level components own the content and actions specific to their route.
 
-The system handles:
-- parsing  
-- structuring  
-- rendering  
-- styling  
+## 4. Content collection request
 
----
+The existing endpoint is:
 
-## 3. High-Level Architecture
+```text
+GET /api/insights/:dimension
+```
 
-The system consists of three layers:
+For a request such as `/api/insights/dsa`, the API handler:
 
-### 1. Content Layer
+1. reads the route parameter;
+2. validates the dimension slug;
+3. resolves `client/public/insights/dsa/insights` from the project root;
+4. discovers Markdown files in that directory;
+5. orders the files;
+6. reads each file as text;
+7. returns the collection as JSON.
 
-Location:
+Each response item contains `title`, `category`, and `content`. The content remains Markdown source.
 
-client/public/insights/{dimension}/insights/
+## 5. Frontend collection loading and cache
 
+`insightCollections.js` exposes `loadInsightCollection(name)`.
 
-Contains:
-- markdown files (`.md`)
-- structured by dimension
+Its responsibilities are:
 
-Example:
+- request the existing dimension endpoint;
+- share an in-flight request for the same dimension;
+- retain successful collections in an in-memory Map for the current application session;
+- remove failed requests from the cache so a later attempt can retry;
+- return the parsed collection to the page or search component.
 
-insights/
-dsa/
-insights/
-2026-03-25-arrays.md
+This is frontend memory caching. It is not persistent storage and does not create a new backend cache service.
 
+## 6. Page loading behaviour
 
----
+### Dimension overview
 
-### 2. API Layer (Serverless)
+The dimension overview uses frontend metadata to present the selected dimension. It does not need to retrieve the full article collection merely to show the overview.
 
-Location:
+### Insights page
 
-/api/insights/[dimension]
+The Insights page requests the collection for the route dimension. It manages loading, error/empty states, local search, selected article, reader state and image viewer state.
 
+### Home global search
 
-Responsibilities:
-- read markdown files  
-- convert to JSON  
-- send to frontend  
+Home global search is explicitly initiated by the reader. It requests all twelve dimension collections through the same loader. The cache means a previously successful collection can be reused. Partial failures can be represented separately from successful dimension results.
 
-Response format:
+## 7. Article selection and reading
 
-[
-{
-title: "file-name",
-category: "dimension",
-content: "markdown string"
-}
-]
+An article is selected from the dimension collection already held by the frontend. The selected item is passed to the Markdown reader. A Home search result can pass the selected article through React Router location state so the reader can open the matching article after navigation.
 
+There is no `GET /api/insights/:dimension/:article` endpoint in the current design. The selected article does not require a separate network request.
 
----
+## 8. Search behaviour
 
-### 3. Frontend Layer (React)
+The search helpers in `insightSearch.js` implement literal keyword matching and related formatting helpers. Matching is case-insensitive. The Home component uses the helpers across loaded dimension collections. The Insights page uses them against the current collection.
 
-Responsibilities:
-- fetch insights from API  
-- display list view  
-- render selected insight  
-- apply animations  
-- handle image rendering  
+Search should be described as keyword search. It is not semantic, vector, fuzzy, or AI search.
 
----
+## 9. Runtime failure boundaries
 
-## 4. Data Flow
+Failures can occur at different layers:
 
-The system follows this pipeline:
+| Layer | Example | First place to inspect |
+|---|---|---|
+| Content | Missing Markdown file or incorrect image path | Dimension directory and Markdown source |
+| API | Invalid slug, missing bundled content, filesystem read error | Serverless function logs and API response |
+| Network | Failed request or unavailable function | Browser Network panel and deployed function logs |
+| Frontend state | Loading state not cleared or stale selected article | Owning React page and effects |
+| Markdown rendering | Unexpected HTML structure or missing feature support | ReactMarkdown configuration and component mappings |
+| Styling | Content exists but is clipped or invisible | DOM and computed CSS |
+| Deployment | Incorrect output or API routing | Root Vercel configuration and build logs |
 
-1. Markdown file is created  
-2. API reads file from filesystem  
-3. API converts content into JSON  
-4. Frontend fetches JSON  
-5. ReactMarkdown renders content  
-6. CSS applies styling and layout  
+## 10. Runtime invariants
 
----
-
-## 5. Rendering Model
-
-### Markdown Rendering
-
-- Uses `ReactMarkdown`
-- Entire content is preserved (no destructive parsing)
-- Sections are split using safe regex:
-
-
-split(/(?=\n## )/)
-
-
-This allows:
-- section-based animation  
-- structured UI blocks  
-
----
-
-### Image Handling
-
-Images are:
-
-- stored in:
-
-client/public/images/
-
-
-- referenced in markdown as:
-
-/images/...
-
-
-Rendering behavior:
-- small preview inside card  
-- edge-aligned layout  
-- click → zoom modal  
-
----
-
-### UI Layout
-
-Each section is rendered as a **card**:
-
-- alternating left/right animation  
-- scroll-based reveal  
-- consistent spacing  
-
----
-
-## 6. Routing Structure
-
-Routes:
-
-
-/dimension/:name
-/dimension/:name/insights
-
-
-Flow:
-
-- user selects dimension  
-- insights list loads  
-- user selects insight  
-- detailed view renders  
-
----
-
-## 7. Design Decisions
-
-### 1. Markdown-first approach
-
-Reason:
-- faster content creation  
-- no UI duplication  
-- portable content  
-
----
-
-### 2. Serverless API
-
-Reason:
-- lightweight backend  
-- no persistent server required  
-- easy deployment  
-
----
-
-### 3. Public asset strategy
-
-Images stored in:
-
-client/public/
-
-
-Reason:
-- directly accessible by browser  
-- no API overhead  
-
----
-
-### 4. Controlled UI rendering
-
-- images resized via CSS  
-- layout enforced at component level  
-- animations applied after render  
-
----
-
-## 8. Constraints
-
-The system depends on:
-
-- correct folder structure  
-- correct markdown formatting  
-- consistent image paths  
-- proper build configuration  
-
-If any of these break:
-
-- content will not render correctly  
-
----
-
-## 9. What This System Is Not
-
-This system is not:
-
-- a CMS  
-- a database-driven app  
-- a dynamic content editor  
-
-It is:
-
-> a structured rendering engine for markdown-based insights
-
----
-
-## 10. Summary
-
-The system works by:
-
-- keeping content simple (markdown)  
-- keeping rendering controlled (React + CSS)  
-- keeping logic minimal (API layer)  
-
-This separation ensures:
-
-- clarity  
-- scalability  
-- maintainability  
+- The Markdown collection remains the source of truth.
+- The existing API remains dimension-scoped.
+- The frontend selects articles from the loaded collection.
+- Home global search uses the same collection loader.
+- Insights local search does not fetch other dimensions.
+- The startup splash does not imply all content has been fetched.
+- Public image assets are served independently of the Markdown API response.

@@ -1,250 +1,118 @@
-# Deployment — Build and Hosting (Vercel)
+# Deployment — Vercel and Vite
 
----
+**Documentation baseline: v2.0.0**
 
-## 1. Overview
+## 1. Deployment model
 
-The Learn With Linga system is deployed using:
+Learn With Linga is deployed from the repository root using Vercel. The React application is built by Vite from the `client/` directory. The existing API function remains under the repository-root `api/` directory.
 
-- Vercel (hosting + serverless functions)
-- Vite (frontend build)
-- Node-based API routes
+The deployment has two runtime surfaces:
 
-Deployment is not just pushing code.
+- static frontend output from `client/dist/`;
+- the serverless insight collection function at `/api/insights/:dimension`.
 
-It requires a correct build pipeline.
+The Markdown files must be available to the serverless function at runtime. The root Vercel configuration is therefore part of the content-delivery architecture, not merely a frontend hosting setting.
 
----
+## 2. Configuration ownership
 
-## 2. Deployment Architecture
+The repository-root `vercel.json` is the production deployment configuration. It defines the build command, output directory, serverless function inclusion rules and routing behaviour.
 
-The system uses:
+The expected build command is:
 
-- Root project → controls build  
-- Client (React app) → built using Vite  
-- API routes → handled by Vercel  
-- Insight markdown → included in the serverless function bundle
-
-Final output:
-
-
-client/dist/
-
-
-This is what gets served in production.
-
-The root `vercel.json` must keep `client/public/insights/**` included in the
-`api/**/*.js` function bundle. The function reads these files at runtime; without
-them, the API reports `INSIGHTS_CONTENT_NOT_BUNDLED` instead of silently
-returning an empty archive.
-The `/api/insights/:dimension` route must target the dynamic function entrypoint
-directly; unknown `/api/*` paths return 404 rather than falling through to the
-SPA's `index.html`.
-
----
-
-## 3. Build Pipeline
-
-Correct build flow:
-
-1. Navigate to client  
-2. Install dependencies  
-3. Run build  
-4. Output to dist  
-
-Final command used:
-
-
+```bash
 cd client && npm install && npm run build
+```
 
+The expected frontend output directory is:
 
-This ensures:
-- dependencies exist  
-- build tools (vite) are available  
-- output is generated correctly  
+```text
+client/dist
+```
 
----
+The API function is:
 
-## 4. Failure — Blank UI after deployment
+```text
+api/insights/[dimension].js
+```
 
-![Frontend blank issue](assets/images/frontend-ui-not-render-blank-issue.png)
+The root configuration must include the Markdown content required by the function bundle. If the function cannot access the content directory, a deployed request can fail even when the frontend build succeeds.
 
-### What happened
+## 3. Request routing
 
-- Page loaded
-- No UI rendered
+The deployment must preserve these routing expectations:
 
-### Root cause
+- `/api/insights/:dimension` reaches the existing dynamic serverless function;
+- unknown `/api/*` paths return an API 404 rather than the SPA's `index.html`;
+- frontend routes fall back to the Vite application entry point when no static file matches;
+- public assets are served from the frontend's public output.
 
-JavaScript bundle was not loaded.
+Do not move the Vercel project root to `client/` without deliberately redesigning and validating the API and function-bundling configuration. The API currently lives at repository root.
 
-Browser showed:
-- Failed to load module script  
-- MIME type issue  
+## 4. Build and deployment verification
 
-### Fix
+A deployment review should verify:
 
-Ensured:
-- correct build output  
-- correct static serving  
+1. Dependency installation completes.
+2. The frontend lint command completes where configured.
+3. The Vite production build completes.
+4. `client/dist/` is generated.
+5. The deployment includes the serverless API function.
+6. The function bundle includes the required Markdown files.
+7. A known dimension endpoint returns a JSON collection.
+8. An unknown API route returns 404, not HTML.
+9. The Home route and direct nested frontend routes load correctly.
+10. Public images referenced by an article resolve in production.
 
----
+A successful frontend build alone does not prove the serverless content endpoint works. Verify both surfaces.
 
-## 5. Failure — Build failed (vite not found)
+## 5. Local development
 
-![Build log error](assets/images/build-log-shows-error-due-to-npm-install-not-exists-in-vercel-ui.png)
+The Vite development server serves the frontend. The project also configures local handling for the existing API route through its Vite setup. Use the repository's current scripts and configuration rather than introducing a second local content server.
 
-### Error
+When a local API request fails, distinguish among:
 
-vite: command not found
+- frontend dev server not running;
+- API middleware not registered or not active;
+- invalid dimension slug;
+- missing content directory;
+- file read or JSON response error.
 
-### Root cause
+## 6. Environment and secrets
 
-Dependencies were not installed before build.
+The insight collection API is filesystem-driven and does not require a database connection. Any unrelated integrations must keep secrets in deployment environment variables and must not place credentials in Markdown, frontend source, or public assets.
 
----
+## 7. Common deployment failure classes
 
-## 6. Failure — Incorrect build command
+### Frontend blank or module loading failure
 
-![Wrong build config](assets/images/install-command-is-vite-build-this-cause-issue-in-deploying.png)
+Inspect browser console and network requests, then verify the build output and static serving configuration. A blank screen does not by itself prove a React component defect.
 
-### Mistake
+### Build tool not found
 
-Used:
+Check that dependencies are installed in the `client/` project before running the Vite build.
 
-npm run build
+### API returns an empty or failed collection
 
+Check the deployed function logs, requested dimension slug, filesystem resolution and whether Markdown files were included in the function bundle. Do not infer API health from the frontend deployment status.
 
-without installing dependencies.
+### API route returns SPA HTML
 
-### Result
+Inspect the route ordering and API-specific rewrite/404 rules in the root Vercel configuration. API paths must not fall through to the frontend fallback.
 
-Build failed.
+### Images fail in production
 
----
+Verify that the referenced file exists under `client/public/` and that the Markdown path uses the correct public-root URL and exact filename.
 
-## 7. Failure — Missing install step
+## 8. Release verification record
 
-![Missing npm install](assets/images/build-command-without-npm-install-so-deployment-failed-before-installing-dependencies.png)
+For a release, record:
 
-### Fix
+- commit or release identifier;
+- build result;
+- deployment URL and timestamp;
+- API smoke-test dimension and response status;
+- direct route checks;
+- public image checks;
+- any known limitations.
 
-Updated root `package.json`:
-
-
-"scripts": {
-"build": "cd client && npm install && npm run build"
-}
-
-
-### Result
-
-- Dependencies installed  
-- Build succeeded  
-- Deployment worked  
-
----
-
-## 8. Debugging using DevTools
-
-![Devtools debugging](assets/images/devtools-debugging-found-that-JS-module-error-browser-server-issue-fronend-not-rendered-but-solved-404-issue.png)
-
-### What I did
-
-Opened browser DevTools.
-
-### What I saw
-
-- Module loading error  
-- Script not recognized  
-
-### Insight
-
-Deployment issues must be debugged using:
-- build logs  
-- browser logs  
-
-Not assumptions.
-
----
-
-## 9. Key Deployment Rules
-
-### Rule 1 — Always install dependencies
-
-Build without dependencies will fail.
-
----
-
-### Rule 2 — Never assume platform behavior
-
-Platforms like Vercel do not always:
-- install automatically  
-- configure correctly  
-
-Explicit steps are required.
-
----
-
-### Rule 3 — Check logs first
-
-Always check:
-
-- Vercel build logs  
-- Browser DevTools  
-
----
-
-### Rule 4 — Validate output directory
-
-Ensure:
-
-
-client/dist/
-
-
-is correctly generated and served.
-
----
-
-## 10. Final Deployment State
-
-After fixes:
-
-- Build pipeline works  
-- API routes function correctly  
-- Static files load correctly  
-- UI renders properly  
-
----
-
-## 11. Summary
-
-Deployment failures were caused by:
-
-- missing dependency installation  
-- incorrect build commands  
-- wrong assumptions about platform behavior  
-
-Fixing required:
-
-- understanding build pipeline  
-- reading logs carefully  
-- validating output  
-
----
-
-## 12. Final Understanding
-
-Deployment is not just code execution.
-
-It is:
-
-- environment setup  
-- dependency management  
-- build correctness  
-- output validation  
-
-If any step is incorrect:
-
-The system will fail — even if code is correct
+Do not write “production verified” unless the deployed frontend and API have both been checked.

@@ -1,693 +1,169 @@
-# ARCHITECTURE — Learn With Linga (Engineering Insights Platform)
+# Architecture — Learn With Linga
 
----
+**Documentation baseline: v2.0.0**
 
-## 1. Overview
+## 1. Architectural intent
 
-Learn With Linga — Engineering Insights is a markdown-driven engineering insight platform.
+Learn With Linga is a Markdown-first publication with a React reading interface. Its architecture separates authored content, collection retrieval, frontend interaction, and presentation. The design avoids creating a separate page or API resource for every article.
 
-The system is designed to:
+The governing pipeline is:
 
-- separate content from rendering
-- preserve engineering understanding
-- reduce UI duplication
-- support scalable insight organization
-- maintain a structured reading experience
-
-The architecture prioritizes:
-
-> simplicity, maintainability, and insight-focused rendering
-
----
-
-## 2. Core Architectural Philosophy
-
-The platform follows a core principle:
-
-> Write structured markdown once → render dynamically everywhere
-
-This removes the need for:
-
-- manual page creation
-- hardcoded UI per insight
-- repeated rendering logic
-
-The architecture intentionally separates:
-
-| Layer | Responsibility |
-|---|---|
-| Content | Engineering insights |
-| API | Content transformation |
-| Frontend | Rendering + UX |
-| Styling | Reading experience |
-
----
-
-## 3. High-Level System Architecture
-
-The platform consists of four major layers.
-
----
-
-### 1. Content Layer
-
-Location:
-
-```txt
-client/public/insights/
+```text
+Markdown files → Existing Serverless API → React frontend → Markdown rendering
 ```
 
-Purpose:
-- stores markdown insight files
-- organizes insights by engineering dimension
-- acts as the source of truth
+This pipeline is a deliberate constraint, not an incidental implementation detail. Product improvements should work within it unless a future architecture decision explicitly changes the boundary.
 
-Structure:
+## 2. Architectural principles
 
-### Content Layer Structure
+1. **Markdown is canonical content.** Article text is maintained in files, not copied into React components or a database.
+2. **The API returns a dimension collection.** The current endpoint reads all Markdown files for the requested dimension and returns them as one JSON collection.
+3. **Article selection is a frontend responsibility.** The frontend selects an article from the collection already retrieved for the current dimension.
+4. **Search reuses existing retrieval.** Global search can request the twelve existing dimension collections after submission; local search filters one loaded collection.
+5. **Presentation is separate from content.** React components and CSS control the editorial reading experience without requiring content-specific page implementations.
+6. **Deployment includes content files.** The serverless function must have access to the Markdown files at runtime.
 
-```txt
-client/public/insights/
-│
-├── frontend/
-│   ├── README.md
-│   └── insights/
-│
-├── backend/
-│   ├── README.md
-│   └── insights/
-│
-├── cloud/
-│   ├── README.md
-│   └── insights/
-│
-├── cloud-concepts/
-│   ├── README.md
-│   └── insights/
-│
-├── dsa/
-│   ├── README.md
-│   └── insights/
-│
-├── projects/
-│   ├── README.md
-│   └── insights/
-│
-├── failures-and-fixes/
-│   ├── README.md
-│   └── insights/
-│
-├── professional-communication/
-│   ├── README.md
-│   └── insights/
-│
-├── dbms/
-│   ├── README.md
-│   └── insights/
-│
-├── nosql/
-│   ├── README.md
-│   └── insights/
-│
-├── reasons-behind-thoughts/
-│   ├── README.md
-│   └── insights/
-│
-├── ai-and-ml/
-│   ├── README.md
-│   └── insights/
-│
-└── meta-learning/
-    ├── README.md
-    └── insights/
+## 3. System boundaries
+
+### Content boundary
+
+Canonical insight files live under:
+
+```text
+client/public/insights/<dimension-slug>/insights/*.md
 ```
 
+Each dimension directory may also contain a `README.md` used as repository-side explanatory material. The current API reads the `insights/` subdirectory for article collection responses. Dimension titles, descriptions, focus areas, and display metadata are maintained in frontend metadata modules rather than being dynamically generated from those README files.
 
-Each dimension contains:
+Images referenced by article Markdown are stored under `client/public/images/` and are served as public static assets. Markdown image references use public-root paths such as `/images/...`.
 
-```txt
-insights/
-  ├── *.md
+### API boundary
+
+The existing function is:
+
+```text
+GET /api/insights/:dimension
 ```
 
----
+Implementation:
 
-### 2. API Layer (Serverless)
-
-Location:
-
-```txt
+```text
 api/insights/[dimension].js
 ```
 
-Purpose:
-- dynamically reads markdown files
-- converts filesystem data into structured JSON
-- provides dimension-based insight APIs
-
-The API acts as a transformation layer between:
-- filesystem content
-- frontend rendering
-
----
-
-#### Core API Flow
-
-The serverless function:
-
-1. receives dimension from route params
-2. resolves insight directory path
-3. reads markdown files
-4. sorts files chronologically
-5. converts file content into JSON
-6. returns structured response
-
----
-
-#### Filesystem Resolution
-
-```js
-const dirPath = path.join(
-  process.cwd(),
-  "client",
-  "public",
-  "insights",
-  dimension,
-  "insights"
-);
-```
-
-This ensures:
-- environment-independent resolution
-- the same project-relative path in local and Vercel deployments, when insight
-  files are included in the function bundle
-- compatibility with serverless runtime
-
----
-
-#### API Response Structure
+The handler validates the dimension slug, resolves the corresponding `client/public/insights/<slug>/insights` directory, reads Markdown files, orders the files, and returns an array of objects with this shape:
 
 ```json
 [
   {
-    "title": "file-name",
-    "category": "dimension",
-    "content": "markdown content"
+    "title": "filename-without-md-extension",
+    "category": "dimension-slug",
+    "content": "完整 Markdown source as a string"
   }
 ]
 ```
 
----
+The `content` value is Markdown source, not pre-rendered HTML. The frontend is responsible for rendering it. The endpoint is dimension-scoped; it is not an individual-article endpoint.
 
-### 3. Frontend Layer (React)
+### Frontend boundary
 
-Frontend responsibilities:
-
-- dimension exploration
-- insight listing
-- markdown rendering
-- reading flow management
-- navigation hierarchy
-- responsive UX
-- animated section rendering
+The React application owns:
 
----
+- page routing;
+- dimension directory and overview presentation;
+- collection loading and session-memory caching;
+- article list filtering;
+- global keyword search orchestration;
+- article selection and reader state;
+- Markdown component mapping;
+- image viewer interactions;
+- responsive layout and motion.
 
-#### Routing Architecture
+### Hosting boundary
 
-Routes:
+Vercel serves the built Vite application and executes the existing serverless function. The root Vercel configuration is responsible for the build/output settings, API route mapping, and inclusion of Markdown files in the function bundle.
 
-```txt
-/
-/dimensions
-/dimension/:name
-/dimension/:name/insights
-/why-this-exists
-/how-to-use-insights
-```
+## 4. Runtime architecture
 
----
+![Content-to-reader architecture](docs/assets/diagrams/content-to-reader-architecture.svg)
 
-#### Navigation Hierarchy
+The request lifecycle for a dimension is:
 
-The system intentionally follows a layered navigation structure:
+1. The reader opens `/dimension/:name/insights`.
+2. `InsightsPage` requests the selected dimension through `loadInsightCollection(name)`.
+3. `insightCollections.js` checks its in-memory collection cache and reuses an in-flight request when one exists.
+4. If no cached or in-flight collection exists, the frontend requests `/api/insights/:dimension`.
+5. The serverless function reads the dimension's Markdown files and returns the collection JSON.
+6. The frontend stores the successful collection in memory and updates the page.
+7. The reader sees the article list. Selecting an item changes the reader state; it does not call a new article endpoint.
+8. The selected article's Markdown is rendered by ReactMarkdown with the page's component mappings and CSS.
 
-```txt
-Home
-  ↓
-dimensions
-  ↓
-dimension
-  ↓
-Insights
-  ↓
-Insight Detail View
-```
+## 5. Search architecture
 
-This reduces:
-- navigation overload
-- cognitive clutter
-- mixed content presentation
+### Global search
 
----
+`HomeInsightSearch` orchestrates global search. A submitted query causes the frontend to request the twelve dimension collections using the same `loadInsightCollection` function. The collection cache prevents repeated successful retrieval within the current application session and shares requests already in progress.
 
-### 4. Styling & UX Layer
+The search then matches the query against article titles, dimension identifiers/display names, and Markdown text. The search is literal and case-insensitive. It does not use semantic retrieval, embeddings, a database, or an external search provider.
 
-Purpose:
-- preserve reading clarity
-- maintain structured hierarchy
-- improve long-form readability
+### Local search
 
-The styling system controls:
+The Insights page filters the currently loaded dimension collection. It does not request other dimensions. The distinction is intentional: Home provides cross-dimension discovery, while the Insights page provides within-dimension narrowing.
 
-- card layouts
-- spacing consistency
-- responsive rendering
-- CTA hierarchy
-- animated reveals
-- image presentation
-- reading flow
+## 6. Frontend route architecture
 
----
+| Route | Page / purpose |
+|---|---|
+| `/` | Home discovery directory and global search. |
+| `/dimensions` | Secondary dimension switcher. |
+| `/dimension/:name` | Dimension overview. |
+| `/dimension/:name/insights` | Dimension archive and selected article reader. |
+| `/why-this-exists` | Publication philosophy. |
+| `/how-to-use-insights` | Reading guide. |
 
-## 4. Rendering Pipeline
+`App.jsx` defines the routes. React Router provides navigation and route state. The application also keys the route wrapper by pathname so a pathname change receives a fresh page subtree. Query-only changes do not represent a different pathname.
 
-The rendering pipeline follows:
+## 7. Key frontend modules
 
-```txt
-Markdown File
-    ↓
-Serverless API
-    ↓
-JSON Response
-    ↓
-React Fetch
-    ↓
-ReactMarkdown Rendering
-    ↓
-Styled Insight UI
-```
+| Module | Responsibility |
+|---|---|
+| `client/src/App.jsx` | Router, route declarations, shared application composition, app-mounted notification. |
+| `client/src/pages/Home.jsx` | Publication introduction, dimension directory, global search placement. |
+| `client/src/pages/DimensionsPage.jsx` | Secondary dimension switcher and current-dimension state. |
+| `client/src/pages/DimensionPage.jsx` | Dimension overview, context, View Insights and Switch Dimension actions. |
+| `client/src/pages/InsightsPage.jsx` | Collection loading, local search, article list, selected reader, section navigation and image viewer. |
+| `client/src/components/HomeInsightSearch.jsx` | Submit-driven cross-dimension search and result navigation. |
+| `client/src/insightCollections.js` | Existing API retrieval, in-flight request sharing and successful collection cache. |
+| `client/src/insightSearch.js` | Literal keyword matching, title/date formatting and excerpts. |
+| `client/src/dimensionInfo.js` | Human-readable dimension titles and overview copy. |
+| `client/src/dimensionMeta.js` | Dimension ordering and compact display metadata. |
+| `client/src/components/SiteChrome.jsx` | Shared header, footer and mobile navigation. |
+| `client/src/components/EngineeringCursor.jsx` | Fine-pointer paper-plane cursor enhancement. |
+| `client/src/startup.js` | Startup splash lifecycle and app-readiness notification. |
 
----
+## 8. Explicit non-goals and protected boundaries
 
-## 5. Markdown Rendering System
+The current architecture does not include:
 
-The platform uses:
+- a database for insight content;
+- a CMS or WYSIWYG authoring interface;
+- a second content backend;
+- a dedicated search server or search API;
+- one API endpoint per article;
+- AI or semantic search;
+- a client-side replacement for the serverless content endpoint.
 
-```txt
-ReactMarkdown
-```
+A frontend enhancement must not silently introduce one of these. If a proposed feature cannot be implemented within the existing architecture, document the limitation and obtain an explicit architecture decision before changing the boundary.
 
-to preserve:
-- formatting
-- headings
-- images
-- lists
-- blockquotes
+## 9. Operational constraints
 
-without destructive parsing.
+- Dimension slugs must match the directory names and frontend metadata keys.
+- The API must validate slugs before filesystem resolution.
+- Markdown files must be included in the deployed serverless function bundle.
+- Public image references must resolve to files under `client/public/`.
+- The root Vercel project configuration must remain aligned with the repository's build layout.
+- The API response contract must remain consistent with the frontend collection loader.
 
----
+## 10. Change discipline
 
-### Section-Based Rendering
-
-Insights are split using:
-
-```js
-split(/(?=\n## )/g)
-```
-
-Purpose:
-- preserve markdown structure
-- enable section animations
-- support card-based rendering
-
-Each section becomes:
-
-```txt
-Section → Card → Animated Render Block
-```
-
----
-
-## 6. Image Rendering Architecture
-
-Images are stored in:
-
-```txt
-client/public/images/
-```
-
-Referenced inside markdown as:
-
-```txt
-/images/...
-```
-
-### Learning Evidence Images
-
-The platform supports proof-backed learning through dedicated image storage.
-
-Location:
-
-```txt
-client/public/images/images-from-learning/
-```
-
-Purpose:
-
-- debugging evidence
-- implementation screenshots
-- learning proof
-- system observations
-- before/after comparisons
-
-These images act as supporting evidence for engineering insights rather than decorative assets.
-
-This enables:
-
-```txt
-Learning
-   ↓
-Observation
-   ↓
-Evidence
-   ↓
-Insight
-```
-
-The image layer strengthens insight quality by connecting explanations with verifiable learning artifacts.
-
----
-
-### Rendering Strategy
-
-Images:
-- render inside insight cards
-- follow controlled sizing
-- support responsive scaling
-- maintain edge-aligned layout
-
-CSS controls:
-- rendering width
-- scaling behavior
-- hover interaction
-- overflow protection
-
----
-
-## 7. dimension Architecture
-
-dimensions separate different engineering understanding layers.
-
-The platform intentionally distinguishes between:
-
-- dimension-specific knowledge
-- cross-dimension insights
-- engineering reflections
-- debugging-driven lessons
-
-This prevents unrelated concepts from becoming mixed together while preserving contextual understanding.
-
-Purpose:
-- maintain conceptual clarity
-- avoid mixed-context learning
-- preserve insight categorization
-
----
-
-### Current dimensions
-
-```txt
-frontend
-backend
-cloud
-cloud-concepts
-dsa
-projects
-failures-and-fixes
-professional-communication
-dbms
-nosql
-reasons-behind-thoughts
-ai-and-ml
-meta-learning
-```
-
----
-
-## 8. Philosophy Layer
-
-The platform intentionally includes non-content pages:
-
-```txt
-/why-this-exists
-/how-to-use-insights
-```
-
-Purpose:
-- explain system intent
-- guide reading methodology
-- prevent passive consumption
-
-This transforms the platform from:
-
-```txt
-content archive
-```
-
-into:
-
-```txt
-structured engineering learning system
-```
-
----
-
-## 9. Connected Platform Architecture
-
-The homepage includes access to:
-
-- LGC Systems
-- Founder Portfolio
-
-Purpose:
-- connect ecosystem-level systems
-- preserve platform hierarchy
-- avoid homepage overload
-
-The architecture intentionally avoids:
-- exposing all systems directly
-- turning homepage into a directory
-
-
----
-
-## 10. Mobile Development Workflow
-
-The platform supports real-device testing through:
-
-```txt
-vite --host
-```
-
-Purpose:
-- responsive verification
-- touch interaction testing
-- layout validation
-- mobile UX debugging
-
-This enables:
-- laptop + phone simultaneous testing
-- real-world responsive iteration
-
----
-
-## 11. Design Decisions
-
----
-
-### Markdown-first approach
-
-Reason:
-- fast writing workflow
-- minimal UI duplication
-- portable content system
-
----
-
-### Serverless API architecture
-
-Reason:
-- lightweight backend
-- deployment simplicity
-- filesystem-based rendering
-
----
-
-### Public asset strategy
-
-Assets stored in:
-
-```txt
-client/public/
-```
-
-Reason:
-- direct browser accessibility
-- no image API overhead
-- predictable rendering paths
-
----
-
-### Controlled rendering model
-
-Purpose:
-- enforce consistent UX
-- prevent layout instability
-- preserve reading structure
-
----
-
-## 12. Constraints
-
-The platform depends on:
-
-- correct folder structure
-- valid markdown formatting
-- consistent image paths
-- stable route naming
-- serverless filesystem access
-
-If these fail:
-- rendering behavior breaks
-- insight loading fails
-- layout inconsistencies occur
-
----
-
-## 13. What This System Is Not
-
-This platform is not:
-
-- a CMS
-- a drag-drop builder
-- a database-driven content platform
-- a WYSIWYG editor
-
-It is:
-
-> a structured engineering insight rendering platform
-
----
-
-## 14. Summary
-
-The architecture works by:
-
-- keeping content simple
-- keeping rendering controlled
-- keeping navigation intentional
-- keeping logic lightweight
-
-This separation enables:
-
-- scalability
-- maintainability
-- clarity
-- structured learning
-- reusable engineering understanding
-
----
-
-## 15. Architectural Direction
-
-Future evolution may include:
-
-- metadata-driven insights
-- search layer
-- insight tagging
-- graph relationships between insights
-- dimension analytics
-- insight dependency mapping
-
-while preserving:
-
-> markdown-first structured engineering thinking
-
----
-
-## 16. Meta Learning Architecture
-
-The platform separates:
-
-```txt
-dimension Knowledge
-```
-
-from:
-
-```txt
-Cross-dimension Insight
-```
-
-Example:
-
-```txt
-AI & ML
-    ↓
-Embedding Exercise
-    ↓
-Insight Discovered:
-"Syntax Correct ≠ Logic Correct"
-    ↓
-Stored In:
-Meta Learning
-```
-
-Meta Learning exists to preserve insights discovered while learning one dimension but applicable across many dimensions.
-
-This prevents valuable engineering lessons from becoming trapped inside a single technical category.
-
-Purpose:
-
-- preserve transferable understanding
-- capture engineering thinking patterns
-- store cross-dimension realizations
-- improve long-term learning quality
-
-The architecture therefore supports two forms of knowledge:
-
-```txt
-dimension-Specific Knowledge
-```
-
-and
-
-```txt
-dimension-Independent Learning Insights
-```
-
-This distinction enables the platform to evolve beyond a traditional note-taking system into a structured engineering understanding system.
-
-The Meta Learning dimension serves as a knowledge abstraction layer where insights are categorized based on applicability rather than origin.
-
----
-
-## Author
-
-**Ramalingam Jayavelu**  
-Founder & Builder — LGC Systems
-
-Focused on:
-- engineering learning systems
-- structured insight extraction
-- debugging-driven understanding
-- system-first thinking
-
----
-
-## Platform
-
-**Learn With Linga — Engineering Insights Version 1.1**  
-Part of the LGC Systems ecosystem.
+When changing this system, identify which boundary is affected: content, API, frontend state, rendering, or deployment. Prefer the smallest change that solves the user-facing requirement. Update the relevant diagram and documentation when the change alters a route, response contract, content location, or lifecycle.

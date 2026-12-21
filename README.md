@@ -1,871 +1,224 @@
-# Learn With Linga — Engineering Insights
+# Learn With Linga
 
-**Version:** 1.1
+**Engineering Insights Platform · Documentation baseline: v2.0.0**
 
-> I learn. I understand. I extract the insight — so you don’t waste time.
+> I learn. I understand. I extract the insight, so you do not waste time.
 
----
+Learn With Linga is a Markdown-driven engineering insight publication. It preserves the reasoning, evidence, failures, corrections, and system-level realizations that emerge while learning and building. It is designed as an editorial reading experience over a structured collection of Markdown articles, not as a conventional tutorial catalogue, note-taking application, or content-management system.
 
-![Learn With Linga Homepage](docs/assets/images/home-page-learn-with-linga-v1.png)
-
----
-
-## 📌 What is this?
-
-**Learn With Linga — Engineering Insights** is a markdown-driven engineering insight platform built for:
-
-* structured learning
-* debugging-driven understanding
-* system-level thinking
-* insight extraction while building
-* preserving engineering realizations
-* documenting learning breakthroughs
-
-This is not a tutorial platform.
-
-This is not a note-taking repository.
-
-This is:
-
-> a structured engineering insight system
+The platform separates the writing format from the presentation layer: insight authors maintain Markdown files, the existing serverless API exposes a dimension's collection, and the React application presents that collection through a guided browsing and reading experience.
 
 ---
 
-## 🧠 Core Idea
+## 1. What the platform is for
 
-Most learners:
+Learn With Linga exists to preserve the understanding behind technical information. An insight may begin with a programming exercise, a debugging incident, an architectural decision, a deployment failure, or a change in how a concept is understood. The platform records the resulting realization in a form that can be revisited and connected to other engineering dimensions.
 
-* consume content passively
-* memorize concepts
-* fail to connect ideas to real systems
-* forget what they learn while building
-* move through topics without extracting deeper understanding
+The publication emphasizes:
 
-This platform exists to:
+- **Understanding over memorization:** explain why a concept or implementation behaves as it does.
+- **Reasoning over isolated answers:** preserve the path from observation to conclusion where it adds value.
+- **Evidence over unsupported claims:** use screenshots, code, output, and concrete examples when they help establish the insight.
+- **Transfer over repetition:** capture lessons that remain useful beyond the original exercise.
+- **Editorial clarity:** make long-form technical material readable without turning every article into a separate hand-built page.
 
-* extract what actually matters
-* preserve engineering understanding
-* connect concepts to real-world systems
-* document failures, fixes, and realizations
-* preserve reusable engineering lessons
-* capture insights that remain valuable across dimensions
+It is not intended to replace official documentation, API references, textbooks, or hands-on engineering work. It is a curated record of learning and engineering thought.
 
-The goal is not to document everything.
+## 2. Current product experience
 
-The goal is to preserve:
+The current experience is organized around four primary page types and two supporting explanatory pages.
 
-> the understanding behind the information.
+| Page | Route | Purpose |
+|---|---|---|
+| Home | `/` | Introduces the publication, provides global insight search, and acts as the main directory for all twelve dimensions. |
+| Dimensions | `/dimensions` | Provides a secondary dimension-switching interface. It is not the primary discovery directory. |
+| Dimension overview | `/dimension/:name` | Explains one dimension and offers the two intended next actions: view its insights or switch dimensions. |
+| Insights and reader | `/dimension/:name/insights` | Lists a dimension's articles, supports local search, and opens the selected article in the reading view. |
+| Philosophy | `/why-this-exists` | Explains the reason the publication exists. |
+| Reading guide | `/how-to-use-insights` | Explains how to navigate and interpret the insight collection. |
 
----
+The Home page is the primary starting point. Its twelve-dimension table of contents links directly to each dimension overview. There is intentionally no Home navigation action that sends the reader to `/dimensions`; the Dimensions page remains available from the dimension-switching flow.
 
-## ⚙️ Platform Overview
+### Current page references
 
-The platform works through a markdown-first architecture.
+The following image paths are the **canonical screenshot names for the v2.0.0 documentation set**. Add fresh captures from the current application at these exact paths. The older `home-page-learn-with-linga-v1.png` image documents a previous design and should not be presented as a current v2.0.0 screenshot.
 
----
+| Page/state | Documentation image path | Capture guidance |
+|---|---|---|
+| Home | `docs/assets/screenshots/home-page-v2.png` | Full desktop viewport showing hero and the beginning of the dimension directory. |
+| Home dimension directory | `docs/assets/screenshots/home-dimension-index-v2.png` | Show all twelve entries if possible, or a clear representative crop. |
+| Dimensions switcher | `docs/assets/screenshots/dimensions-page-v2.png` | Capture the secondary switcher, including the current-dimension state when reached from a dimension. |
+| Dimension overview | `docs/assets/screenshots/dimension-overview-v2.png` | Include the dimension title, description, and both primary actions. |
+| Insights list | `docs/assets/screenshots/insights-list-v2.png` | Capture a populated list and the local search control. |
+| Insight reader | `docs/assets/screenshots/insight-reader-v2.png` | Capture a representative article with section navigation and content. |
+| Home global search | `docs/assets/screenshots/home-global-search-v2.png` | Show results from more than one dimension. |
+| Startup splash | `docs/assets/screenshots/startup-splash-v2.png` | Capture the technical editorial loading screen. |
+| Mobile Home | `docs/assets/screenshots/home-mobile-v2.png` | Capture at the project's practical mobile preview size. |
 
-### Frontend
+These are documentation targets, not claims that the images are already present. Until current captures are added, do not link an old screenshot under a v2.0.0 caption.
 
-Built using:
+## 3. The twelve dimensions
 
-* React (Vite)
-* React Router
-* ReactMarkdown
-* Responsive UI architecture
-* Animated insight rendering
+The publication currently defines twelve dimension identifiers. Their display titles and descriptive metadata are maintained in the frontend metadata files; the identifiers also correspond to the Markdown content directories.
 
-Responsibilities:
+| No. | Dimension | Content directory |
+|---:|---|---|
+| 01 | Frontend | `client/public/insights/frontend/` |
+| 02 | Programming & Software Engineering | `client/public/insights/programming-software-engineering/` |
+| 03 | Cloud Concepts | `client/public/insights/cloud-concepts/` |
+| 04 | DSA | `client/public/insights/dsa/` |
+| 05 | DBMS | `client/public/insights/dbms/` |
+| 06 | NoSQL | `client/public/insights/nosql/` |
+| 07 | AI & ML | `client/public/insights/ai-ml/` |
+| 08 | Projects | `client/public/insights/projects/` |
+| 09 | Failures & Fixes | `client/public/insights/failures-and-fixes/` |
+| 10 | Professional Communication | `client/public/insights/professional-communication/` |
+| 11 | Reasons Behind Thoughts | `client/public/insights/reasons-behind-thoughts/` |
+| 12 | Meta Learning | `client/public/insights/meta-learning/` |
 
-* dimension exploration
-* insight rendering
-* navigation hierarchy
-* reading experience
-* responsive behavior
-* section-based rendering
-* image rendering
+The directory slug is an implementation identifier. The display title is editorial metadata. Documentation and links should use the human-readable title while preserving the exact slug in routes and filesystem references.
 
----
+## 4. System at a glance
 
-### Backend (Serverless API)
+The content path is intentionally small:
 
-Built using:
-
-* Vercel serverless functions
-* filesystem-driven rendering
-
-Responsibilities:
-
-* dynamically read markdown files
-* convert markdown into JSON
-* provide structured dimension APIs
-* support dimension-based content retrieval
-
----
-
-### Content Engine
-
-The platform uses:
-
-* markdown-based insights
-* filesystem organization
-* dimension-driven categorization
-* README-driven dimension descriptions
-
-There is:
-
-* no database
-* no CMS
-* no WYSIWYG editor
-
-Filesystem + markdown act as the source of truth.
-
----
-
-## 📸 Learning Evidence System
-
-The platform supports proof-backed learning.
-
-Insights may contain:
-
-* debugging screenshots
-* implementation evidence
-* runtime observations
-* before/after comparisons
-* development artifacts
-* architecture diagrams
-
-Images are stored under:
-
-```txt
-client/public/images/images-from-learning/
+```text
+Markdown files
+      ↓
+Existing Vercel serverless API
+      ↓
+JSON collection for one dimension
+      ↓
+React frontend
+      ↓
+ReactMarkdown and presentation components
+      ↓
+Editorial insight list and reader
 ```
 
-Purpose:
+The Markdown files remain the source of truth. The existing endpoint is `GET /api/insights/:dimension`. It reads the selected dimension's Markdown files and returns the complete collection for that dimension. The frontend chooses an article from the fetched collection; it does not request each article through a separate endpoint.
 
-```txt
-Learning
-   ↓
-Observation
-   ↓
-Evidence
-   ↓
-Insight
-```
+There is no database, CMS, dedicated search service, or separate content backend in this design. Global search reuses the existing dimension endpoint for each of the twelve dimensions only after the reader submits a search. Dimension-level search filters the already-loaded collection in the browser.
 
-The goal is to preserve not only conclusions, but also the evidence that produced those conclusions.
+See [Architecture](ARCHITECTURE.md), [System Map](SYSTEM_MAP.md), and [UX and Navigation](docs/UX_AND_NAVIGATION.md) for the full explanation.
 
-This enables readers to see:
+## 5. Repository map
 
-* what was observed
-* what assumption existed
-* what changed
-* how the final realization emerged
-
----
-
-## 🧱 Project Structure
-
-```txt
+```text
 learning-insights-lgc/
 ├── api/
 │   └── insights/
-│       └── [dimension].js
-│
+│       └── [dimension].js       # Existing dimension collection endpoint
 ├── client/
 │   ├── public/
-│   │   ├── insights/
-│   │   │   ├── frontend/
-│   │   │   ├── backend/
-│   │   │   ├── cloud/
-│   │   │   ├── cloud-concepts/
-│   │   │   ├── dsa/
-│   │   │   ├── dbms/
-│   │   │   ├── nosql/
-│   │   │   ├── ai-and-ml/
-│   │   │   ├── projects/
-│   │   │   ├── failures-and-fixes/
-│   │   │   ├── professional-communication/
-│   │   │   ├── reasons-behind-thoughts/
-│   │   │   └── meta-learning/
-│   │   │
-│   │   └── images/
-│   │       └── images-from-learning/
-│   │
+│   │   ├── insights/            # Markdown source content, grouped by dimension
+│   │   └── images/              # Public article evidence and editorial images
 │   └── src/
-│       ├── pages/
-│       ├── components/
-│       ├── App.jsx
-│       └── index.css
-│
+│       ├── components/          # Shared page chrome, search, cursor, reveal, etc.
+│       ├── pages/               # Home, Dimensions, Dimension, Insights, guides
+│       ├── App.jsx              # Browser routes and application shell
+│       ├── dimensionInfo.js     # Dimension titles and descriptive metadata
+│       ├── dimensionMeta.js     # Dimension ordering metadata
+│       ├── insightCollections.js# Per-dimension collection loading/cache
+│       ├── insightSearch.js     # Literal keyword matching and excerpts
+│       ├── startup.js           # Startup splash lifecycle
+│       └── redesign.css         # Editorial interface styles
 ├── docs/
-│   ├── assets/
-│   ├── SYSTEM.md
-│   ├── DEBUGGING.md
-│   ├── DEPLOYMENT.md
-│   └── RENDERING.md
-│
+│   ├── assets/                  # Documentation diagrams and screenshots
+│   ├── README.md                # Documentation index
+│   ├── UX_AND_NAVIGATION.md     # Page roles, user journeys, navigation rules
+│   ├── SYSTEM.md                # Runtime system explanation
+│   ├── RENDERING.md             # Markdown-to-interface rendering model
+│   ├── CONTENT_MODEL.md         # Content organization and authoring rules
+│   ├── DEPLOYMENT.md            # Root Vercel build and API deployment
+│   └── DEBUGGING.md             # Historical debugging approach and evidence
 ├── ARCHITECTURE.md
 ├── SYSTEM_MAP.md
 └── README.md
 ```
 
----
+This is a conceptual map of the important files, not an exhaustive listing of every component or asset.
 
-## 🔄 Rendering Pipeline
+## 6. User journey
 
-The system follows this architecture:
+The intended discovery journey is:
 
-```txt
-Markdown File
-    ↓
-Serverless API
-    ↓
-JSON Response
-    ↓
-React Fetch
-    ↓
-ReactMarkdown Rendering
-    ↓
-Styled Insight UI
-```
+1. A reader arrives at Home and understands the publication's purpose.
+2. The reader may submit a global keyword search, or browse the twelve-dimension directory.
+3. Selecting a dimension opens its overview page.
+4. The reader chooses **View Insights** to open the dimension's article collection.
+5. The reader may filter that collection using its local search.
+6. Selecting an article opens the reading view.
+7. The reader can navigate between articles, return to the list, or switch to another dimension.
 
----
+The secondary switching journey is:
 
-## ✍️ Insight Structure
+1. A reader is on a dimension overview or its insight collection.
+2. The reader chooses **Switch Dimension**.
+3. `/dimensions?from=:slug` opens the switcher and identifies the current dimension.
+4. Selecting another dimension opens that dimension's overview.
 
-Each insight is designed to preserve engineering understanding.
+The route map and detailed interaction rules are documented in [UX and Navigation](docs/UX_AND_NAVIGATION.md). The visual flow diagrams are in `docs/assets/diagrams/`.
 
-Typical structure:
+## 7. Search model
 
-### 1. Context
+### Home global search
 
-What triggered the learning.
+Home search is a user-initiated, literal keyword search across the twelve dimensions. Submitting a non-empty query loads the dimension collections through the existing API. Successful collections are cached in frontend memory for the current application session. Requests are shared while in flight, and failed collection loads can be retried.
 
-### 2. The Insight
+Matching is case-insensitive and based on literal text. Search considers article titles, dimension names/numbers, and article content. Results identify the dimension and article and provide a matching excerpt. Selecting a result opens the existing Insights route with the selected article supplied through navigation state.
 
-What actually matters.
+### Dimension-local search
 
-### 3. System Relevance
+The search field on an Insights page filters only the current dimension's already-loaded collection. It does not trigger global retrieval and does not search other dimensions. It is intended for narrowing the current archive, not replacing Home's global search.
 
-Where this matters in real systems.
+Search is not semantic or AI-powered. There are no embeddings, vector database, external search provider, or dedicated search API.
 
-### 4. Failures Observed
+## 8. Design and interaction principles
 
-What broke and why.
+The interface follows a technical editorial direction with restrained neo-brutalist structure. It uses strong typographic hierarchy, measured whitespace, clear separators, restrained accents, and content-first layouts. The interface should support long-form technical reading rather than compete with it.
 
-### 5. Fix / Realization
+Core principles:
 
-What solved the issue.
+- Keep Home as the primary discovery surface.
+- Give every page a clear role and avoid duplicate navigation actions.
+- Keep the dimension overview focused on context and the two next actions.
+- Keep the insight list optimized for scanning and filtering.
+- Keep the reader optimized for sustained reading, code, diagrams, and evidence.
+- Preserve browser-addressable routes and ordinary browser history.
+- Make interactions keyboard-accessible and provide visible focus states.
+- Respect reduced-motion preferences and use native text cursors in editable/selectable content.
+- Treat mobile layout as a first-class presentation, not a scaled desktop afterthought.
 
-### 6. Takeaway
+## 9. Technology and operational boundaries
 
-Condensed engineering truth.
+| Area | Current responsibility |
+|---|---|
+| React + Vite | Frontend application and production build. |
+| React Router | Client-side routes and navigation state. |
+| ReactMarkdown | Markdown-to-React rendering. |
+| Vercel serverless function | Reads Markdown files and returns one dimension's collection. |
+| Vercel deployment | Builds and serves the frontend and routes the existing API function. |
+| Markdown | Canonical insight content. |
+| Public assets | Images referenced by Markdown and the interface. |
 
----
+The documentation describes the current implementation. It should not imply that a planned feature, future transition concept, or proposed refactor already exists.
 
-## 🎯 Why This Structure Exists
+## 10. Documentation map
 
-Many learning notes focus on:
+- [Architecture](ARCHITECTURE.md): architectural boundaries and responsibilities.
+- [System Map](SYSTEM_MAP.md): runtime data flow and component relationships.
+- [UX and Navigation](docs/UX_AND_NAVIGATION.md): page purposes, navigation model, and user journeys.
+- [System](docs/SYSTEM.md): how the running application behaves.
+- [Rendering](docs/RENDERING.md): Markdown, sections, images, and reader presentation.
+- [Content Model](docs/CONTENT_MODEL.md): dimension folders, article naming, and authoring conventions.
+- [Deployment](docs/DEPLOYMENT.md): Vercel build and API routing.
+- [Debugging](docs/DEBUGGING.md): historical troubleshooting approach and evidence.
 
-```txt
-Concept
-↓
-Definition
-↓
-Done
-```
+## 11. Documentation maintenance
 
-This platform instead focuses on:
+Update documentation when a route, data contract, content location, major interaction, or deployment boundary changes. Keep screenshots current with the application version they represent. Keep diagrams aligned with implemented behaviour. Label future ideas as proposals rather than current capabilities.
 
-```txt
-Concept
-↓
-Observation
-↓
-Questioning
-↓
-Understanding
-↓
-Realization
-↓
-Insight
-```
-
-The goal is to preserve reasoning rather than memorization.
-
----
-
-# Learn With Linga — Engineering Insights
-
-**Version:** 1.1
-
-> I learn. I understand. I extract the insight — so you don’t waste time.
-
----
-
-![Learn With Linga Homepage](docs/assets/images/home-page-learn-with-linga-v1.png)
-
----
-
-## 📌 What is this?
-
-**Learn With Linga — Engineering Insights** is a markdown-driven engineering insight platform built for:
-
-* structured learning
-* debugging-driven understanding
-* system-level thinking
-* insight extraction while building
-* preserving engineering realizations
-* documenting learning breakthroughs
-
-This is not a tutorial platform.
-
-This is not a note-taking repository.
-
-This is:
-
-> a structured engineering insight system
-
----
-
-## 🧠 Core Idea
-
-Most learners:
-
-* consume content passively
-* memorize concepts
-* fail to connect ideas to real systems
-* forget what they learn while building
-* move through topics without extracting deeper understanding
-
-This platform exists to:
-
-* extract what actually matters
-* preserve engineering understanding
-* connect concepts to real-world systems
-* document failures, fixes, and realizations
-* preserve reusable engineering lessons
-* capture insights that remain valuable across dimensions
-
-The goal is not to document everything.
-
-The goal is to preserve:
-
-> the understanding behind the information.
-
----
-
-## ⚙️ Platform Overview
-
-The platform works through a markdown-first architecture.
-
----
-
-### Frontend
-
-Built using:
-
-* React (Vite)
-* React Router
-* ReactMarkdown
-* Responsive UI architecture
-* Animated insight rendering
-
-Responsibilities:
-
-* dimension exploration
-* insight rendering
-* navigation hierarchy
-* reading experience
-* responsive behavior
-* section-based rendering
-* image rendering
-
----
-
-### Backend (Serverless API)
-
-Built using:
-
-* Vercel serverless functions
-* filesystem-driven rendering
-
-Responsibilities:
-
-* dynamically read markdown files
-* convert markdown into JSON
-* provide structured dimension APIs
-* support dimension-based content retrieval
-
----
-
-### Content Engine
-
-The platform uses:
-
-* markdown-based insights
-* filesystem organization
-* dimension-driven categorization
-* README-driven dimension descriptions
-
-There is:
-
-* no database
-* no CMS
-* no WYSIWYG editor
-
-Filesystem + markdown act as the source of truth.
-
----
-
-## 📸 Learning Evidence System
-
-The platform supports proof-backed learning.
-
-Insights may contain:
-
-* debugging screenshots
-* implementation evidence
-* runtime observations
-* before/after comparisons
-* development artifacts
-* architecture diagrams
-
-Images are stored under:
-
-```txt
-client/public/images/images-from-learning/
-```
-
-Purpose:
-
-```txt
-Learning
-   ↓
-Observation
-   ↓
-Evidence
-   ↓
-Insight
-```
-
-The goal is to preserve not only conclusions, but also the evidence that produced those conclusions.
-
-This enables readers to see:
-
-* what was observed
-* what assumption existed
-* what changed
-* how the final realization emerged
-
----
-
-## 🧱 Project Structure
-
-```txt
-learning-insights-lgc/
-├── api/
-│   └── insights/
-│       └── [dimension].js
-│
-├── client/
-│   ├── public/
-│   │   ├── insights/
-│   │   │   ├── frontend/
-│   │   │   ├── backend/
-│   │   │   ├── cloud/
-│   │   │   ├── cloud-concepts/
-│   │   │   ├── dsa/
-│   │   │   ├── dbms/
-│   │   │   ├── nosql/
-│   │   │   ├── ai-and-ml/
-│   │   │   ├── projects/
-│   │   │   ├── failures-and-fixes/
-│   │   │   ├── professional-communication/
-│   │   │   ├── reasons-behind-thoughts/
-│   │   │   └── meta-learning/
-│   │   │
-│   │   └── images/
-│   │       └── images-from-learning/
-│   │
-│   └── src/
-│       ├── pages/
-│       ├── components/
-│       ├── App.jsx
-│       └── index.css
-│
-├── docs/
-│   ├── assets/
-│   ├── SYSTEM.md
-│   ├── DEBUGGING.md
-│   ├── DEPLOYMENT.md
-│   └── RENDERING.md
-│
-├── ARCHITECTURE.md
-├── SYSTEM_MAP.md
-└── README.md
-```
-
----
-
-## 🔄 Rendering Pipeline
-
-The system follows this architecture:
-
-```txt
-Markdown File
-    ↓
-Serverless API
-    ↓
-JSON Response
-    ↓
-React Fetch
-    ↓
-ReactMarkdown Rendering
-    ↓
-Styled Insight UI
-```
-
----
-
-## ✍️ Insight Structure
-
-Each insight is designed to preserve engineering understanding.
-
-Typical structure:
-
-### 1. Context
-
-What triggered the learning.
-
-### 2. The Insight
-
-What actually matters.
-
-### 3. System Relevance
-
-Where this matters in real systems.
-
-### 4. Failures Observed
-
-What broke and why.
-
-### 5. Fix / Realization
-
-What solved the issue.
-
-### 6. Takeaway
-
-Condensed engineering truth.
-
----
-
-## 🎯 Why This Structure Exists
-
-Many learning notes focus on:
-
-```txt
-Concept
-↓
-Definition
-↓
-Done
-```
-
-This platform instead focuses on:
-
-```txt
-Concept
-↓
-Observation
-↓
-Questioning
-↓
-Understanding
-↓
-Realization
-↓
-Insight
-```
-
-The goal is to preserve reasoning rather than memorization.
-
----
-
-## 📱 Responsive Development Workflow
-
-The platform supports real-device testing using:
-
-```txt
-vite --host
-```
-
-This enables:
-
-* laptop + mobile simultaneous testing
-* responsive debugging
-* touch interaction validation
-* real-world UI verification
-* layout consistency testing
-
-Purpose:
-
-* identify mobile-specific issues early
-* validate responsive behavior
-* improve actual user experience
-
-The platform is developed with a mobile-aware mindset rather than relying solely on browser emulation.
-
----
-
-## 🚫 What This Platform Is Not
-
-This system is not:
-
-* ❌ a CMS
-* ❌ a blogging platform
-* ❌ copy-paste note storage
-* ❌ AI-generated content dumping
-* ❌ surface-level summaries
-* ❌ a tutorial archive
-* ❌ a content farm
-* ❌ a markdown collection without structure
-
-The goal is not content accumulation.
-
-The goal is understanding preservation.
-
----
-
-## ✅ What This Platform Is
-
-This platform focuses on:
-
-* ✅ engineering understanding
-* ✅ system-first thinking
-* ✅ debugging-driven learning
-* ✅ insight extraction
-* ✅ structured reasoning
-* ✅ real-world mapping
-* ✅ learning while building
-* ✅ preserving engineering lessons
-* ✅ documenting understanding growth
-* ✅ evidence-backed learning
-
-Every insight should answer:
-
-```txt
-What was learned?
-Why does it matter?
-Where is it used?
-What changed after understanding it?
-```
-
----
-
-## 📅 Discipline Rule
-
-Minimum rule:
-
-> one meaningful insight per day
-
-Focus:
-
-* depth over quantity
-* understanding over speed
-* systems over memorization
-* reasoning over repetition
-
-The objective is not:
-
-```txt
-More Notes
-```
-
-The objective is:
-
-```txt
-Better Understanding
-```
-
----
-
-## 🚀 Vision
-
-The platform evolves toward:
-
-* a structured engineering insight system
-* a reusable learning architecture
-* a portfolio of engineering thinking
-* proof of consistency and execution
-* a connected ecosystem under LGC Systems
-* cross-dimension knowledge preservation
-* engineering reasoning documentation
-* evidence-backed learning
-
-Long-term, the platform aims to become:
-
-> a system for preserving engineering understanding, not merely engineering information.
-
-Future evolution may include:
-
-* insight tagging
-* search capabilities
-* metadata-driven organization
-* dimension relationship mapping
-* insight dependency graphs
-* engineering knowledge navigation
-
-while preserving:
-
-> markdown-first structured engineering thinking
-
----
-
-## 🔗 Connected Platforms
-
-Part of the broader LGC Systems ecosystem.
-
-Platforms include:
-
-* LGC Systems
-* Founder Portfolio
-* Learn With Linga systems
-* Learning-focused engineering initiatives
-
-Purpose:
-
-* preserve ecosystem clarity
-* maintain platform boundaries
-* avoid mixing responsibilities
-* support long-term scalability
-
----
-
-## ⚠️ Reality Check
-
-If you use this platform:
-
-* don't scroll passively
-* don't consume insights like content
-* don't memorize blindly
-* don't focus only on conclusions
-
-Instead:
-
-```txt
-Think
-↓
-Question
-↓
-Connect
-↓
-Apply
-```
-
-Engineering understanding emerges from active engagement, not passive reading.
-
----
-
-## 📢 Final Note
-
-This platform is not about documenting everything.
-
-It is about capturing:
-
-> what actually matters while learning and building systems.
-
-Many concepts will be forgotten.
-
-Many technologies will change.
-
-Many tools will disappear.
-
-The goal is to preserve:
-
-* reasoning
-* understanding
-* engineering judgment
-* transferable lessons
-
-because those tend to survive technology shifts.
-
----
-
-## 🆕 What's New in Version 1.1
-
-Version 1.1 expands the platform beyond traditional engineering dimensions.
-
-New additions include:
-
-### New dimensions
-
-* AI & ML
-* Cloud Concepts
-* Meta Learning
-
-### New Capabilities
-
-* README-driven dimension descriptions
-* cross-dimension insight preservation
-* learning evidence image support
-* proof-backed engineering insights
-
-### Architectural Evolution
-
-The platform now preserves:
-
-```txt
-dimension-Specific Knowledge
-```
-
-and
-
-```txt
-dimension-Independent Learning Insights
-```
-
-allowing valuable lessons to be stored based on applicability rather than origin.
-
----
-
-## Author
-
-**Ramalingam Jayavelu**
-Founder & Builder — LGC Systems
-
-Focused on:
-
-* engineering learning systems
-* structured insight extraction
-* debugging-driven understanding
-* system-first thinking
-* reasoning-first learning
-* engineering knowledge preservation
-
----
-
-## Platform
-
-**Learn With Linga — Engineering Insights**
-**Version 1.1**
-
-Part of the LGC Systems ecosystem.
-
----
-
-## Ownership
-
-This repository is an original system developed under LGC Systems.
-
-All content, structure, architecture, and implementation belong to:
-
-**Ramalingam Jayavelu**
-
-Shared for:
-
-* learning
-* exploration
-* engineering reference
-
-No ownership transfer is implied.
+**Platform:** Learn With Linga — Engineering Insights  
+**Documentation baseline:** v2.0.0  
+**Content source of truth:** Markdown under `client/public/insights/`

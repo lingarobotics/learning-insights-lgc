@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<defs><style>
+.bg{fill:#f5f3ee} .panel{fill:#fff;stroke:#222a35;stroke-width:2} .dark{fill:#18212d} .accent{fill:#b9e5ee} .warm{fill:#f1dfc7} .line{stroke:#27313d;stroke-width:3;fill:none} .dash{stroke:#687482;stroke-width:2;stroke-dasharray:8 8;fill:none} .h1{font:700 34px Arial,sans-serif;fill:#17212b} .sub{font:18px Arial,sans-serif;fill:#586575} .head{font:700 21px Arial,sans-serif;fill:#17212b} .body{font:17px Arial,sans-serif;fill:#354252} .small{font:14px Arial,sans-serif;fill:#657181} .white{fill:#fff} .tag{font:700 13px Arial,sans-serif;letter-spacing:1.5px;fill:#52606d}
+</style><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#27313d" stroke-width="1.7"/></marker></defs>
+<rect class="bg" width="100%" height="100%"/>
+<text x="70" y="75" class="tag">LEARN WITH LINGA / SYSTEM DOCUMENTATION</text>
+<text x="70" y="125" class="h1">Search journeys</text>
+<text x="70" y="160" class="sub">Global search retrieves dimension collections on submit; local search filters one loaded collection.</text>
+<rect x="70" y="260" width="300" height="160" rx="10" class="accent"/>
+<text x="92" y="288" class="tag">CROSS-DIMENSION</text>
+<text x="92" y="315" class="head">Home global search</text>
+<text x="92" y="346" class="body">Reader submits a query</text>
+<text x="92" y="371" class="body">Search starts on explicit action</text><rect x="470" y="180" width="360" height="190" rx="10" class="panel"/>
+<text x="492" y="208" class="tag">EXISTING API</text>
+<text x="492" y="235" class="head">Collection loader</text>
+<text x="492" y="266" class="body">Reuse successful cached collections</text>
+<text x="492" y="291" class="body">Share in-flight requests</text>
+<text x="492" y="316" class="body">Fetch remaining dimensions</text><rect x="930" y="260" width="420" height="160" rx="10" class="warm"/>
+<text x="952" y="288" class="tag">RESULT GENERATION</text>
+<text x="952" y="315" class="head">Global matching</text>
+<text x="952" y="346" class="body">Title + dimension + Markdown text</text>
+<text x="952" y="371" class="body">Literal, case-insensitive keyword</text><rect x="930" y="550" width="420" height="150" rx="10" class="panel"/>
+<text x="952" y="578" class="tag">NAVIGATION</text>
+<text x="952" y="605" class="head">Global results</text>
+<text x="952" y="636" class="body">Dimension + title + excerpt</text>
+<text x="952" y="661" class="body">Open selected article</text><path d="M370 340 L470 280" class="line" marker-end="url(#arrow)"/><path d="M830 280 L930 340" class="line" marker-end="url(#arrow)"/><path d="M1140 420 L1140 550" class="line" marker-end="url(#arrow)"/><rect x="70" y="620" width="300" height="150" rx="10" class="accent"/>
+<text x="92" y="648" class="tag">WITHIN-DIMENSION</text>
+<text x="92" y="675" class="head">Insights local search</text>
+<text x="92" y="706" class="body">Current dimension is already loaded</text>
+<text x="92" y="731" class="body">Filter in-memory collection</text><rect x="470" y="620" width="360" height="150" rx="10" class="panel"/>
+<text x="492" y="648" class="tag">NO GLOBAL FETCH</text>
+<text x="492" y="675" class="head">Filtered article list</text>
+<text x="492" y="706" class="body">Count + matching excerpts</text>
+<text x="492" y="731" class="body">Clear query to restore list</text><path d="M370 695 L470 695" class="line" marker-end="url(#arrow)"/><text x="70" y="870" class="small">Both journeys use the same keyword matching helpers. Only Home global search requests multiple dimension collections.</text></svg>

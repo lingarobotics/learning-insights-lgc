@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="850" viewBox="0 0 1440 850">
+<defs><style>
+.bg{fill:#f5f3ee} .panel{fill:#fff;stroke:#222a35;stroke-width:2} .dark{fill:#18212d} .accent{fill:#b9e5ee} .warm{fill:#f1dfc7} .line{stroke:#27313d;stroke-width:3;fill:none} .dash{stroke:#687482;stroke-width:2;stroke-dasharray:8 8;fill:none} .h1{font:700 34px Arial,sans-serif;fill:#17212b} .sub{font:18px Arial,sans-serif;fill:#586575} .head{font:700 21px Arial,sans-serif;fill:#17212b} .body{font:17px Arial,sans-serif;fill:#354252} .small{font:14px Arial,sans-serif;fill:#657181} .white{fill:#fff} .tag{font:700 13px Arial,sans-serif;letter-spacing:1.5px;fill:#52606d}
+</style><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#27313d" stroke-width="1.7"/></marker></defs>
+<rect class="bg" width="100%" height="100%"/>
+<text x="70" y="75" class="tag">LEARN WITH LINGA / SYSTEM DOCUMENTATION</text>
+<text x="70" y="125" class="h1">Content-to-reader architecture</text>
+<text x="70" y="160" class="sub">One dimension-scoped API collection feeds the React list and reader.</text>
+<rect x="70" y="280" width="270" height="170" rx="10" class="warm"/>
+<text x="92" y="308" class="tag">01 / CONTENT</text>
+<text x="92" y="335" class="head">Markdown source</text>
+<text x="92" y="366" class="body">client/public/insights/</text>
+<text x="92" y="391" class="body">&lt;dimension&gt;/insights/*.md</text><rect x="430" y="280" width="270" height="170" rx="10" class="panel"/>
+<text x="452" y="308" class="tag">02 / SERVERLESS</text>
+<text x="452" y="335" class="head">Existing API</text>
+<text x="452" y="366" class="body">GET /api/insights/:dimension</text>
+<text x="452" y="391" class="body">Reads and returns collection</text><rect x="790" y="280" width="270" height="170" rx="10" class="accent"/>
+<text x="812" y="308" class="tag">03 / FRONTEND DATA</text>
+<text x="812" y="335" class="head">React collection loader</text>
+<text x="812" y="366" class="body">loadInsightCollection(name)</text>
+<text x="812" y="391" class="body">In-flight sharing + memory cache</text><rect x="1150" y="170" width="230" height="170" rx="10" class="panel"/>
+<text x="1172" y="198" class="tag">04 / EXPERIENCE</text>
+<text x="1172" y="225" class="head">Insights list</text>
+<text x="1172" y="256" class="body">Search current collection</text>
+<text x="1172" y="281" class="body">Select an article</text><rect x="1150" y="430" width="230" height="170" rx="10" class="warm"/>
+<text x="1172" y="458" class="tag">05 / RENDERING</text>
+<text x="1172" y="485" class="head">Markdown reader</text>
+<text x="1172" y="516" class="body">ReactMarkdown</text>
+<text x="1172" y="541" class="body">Components + CSS</text><path d="M340 365 L430 365" class="line" marker-end="url(#arrow)"/><path d="M700 365 L790 365" class="line" marker-end="url(#arrow)"/><path d="M1060 330 L1150 255" class="line" marker-end="url(#arrow)"/><path d="M1265 340 L1265 430" class="line" marker-end="url(#arrow)"/><text x="1275.0" y="375.0" class="small">select article</text><text x="70" y="690" class="head">Architectural invariant</text><text x="70" y="730" class="body">The article is selected from the fetched dimension collection. No individual-article API endpoint is introduced.</text></svg>

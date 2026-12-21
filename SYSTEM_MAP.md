@@ -1,714 +1,147 @@
-# SYSTEM_MAP — Learn With Linga (Engineering Insights Platform)
+# System Map — Learn With Linga
 
----
+**Documentation baseline: v2.0.0**
 
 ## 1. Purpose
 
-This document maps:
+This document is a navigational map of the repository and runtime. It answers three practical questions:
 
-- filesystem structure
-- rendering flow
-- routing hierarchy
-- component ownership
-- content organization
-- API relationships
+- Where does a piece of content or behaviour live?
+- Which component or layer is responsible for it?
+- How does a reader action travel through the application?
 
-The goal is:
+It complements [Architecture](ARCHITECTURE.md), which explains why the boundaries exist, and [UX and Navigation](docs/UX_AND_NAVIGATION.md), which explains the reader journey.
 
-> understanding where everything belongs and how the system connects
+## 2. Runtime system map
 
----
+![Runtime content flow](docs/assets/diagrams/content-to-reader-architecture.svg)
 
-## 2. High-Level System Map
+```text
+client/public/insights/<dimension>/insights/*.md
+                 │
+                 ▼
+       api/insights/[dimension].js
+                 │
+          JSON collection
+                 │
+                 ▼
+ client/src/insightCollections.js
+                 │
+       React page and state
+                 │
+                 ▼
+ client/src/pages/InsightsPage.jsx
+                 │
+        ReactMarkdown + mappings
+                 │
+                 ▼
+       Editorial reader interface
+```
 
-```txt
-Markdown Insights
+## 3. Repository responsibility map
+
+| Location | Responsibility | Change it when... |
+|---|---|---|
+| `api/insights/[dimension].js` | Reads and returns one dimension's Markdown collection. | The existing API's validation, file discovery, ordering or response contract changes intentionally. |
+| `client/public/insights/` | Canonical Markdown content, organized by dimension. | An insight is added, revised, renamed or moved. |
+| `client/public/images/` | Public image assets referenced by content or UI. | A Markdown image or interface asset is added or replaced. |
+| `client/src/pages/` | Route-level page composition and user journeys. | Page purpose, route-level interaction or page state changes. |
+| `client/src/components/` | Reusable interface elements. | Shared navigation, search, cursor, reveal or image-viewer behaviour changes. |
+| `client/src/dimensionInfo.js` | Dimension display titles and descriptive copy. | A dimension's title, description, focus or expectations change. |
+| `client/src/dimensionMeta.js` | Dimension order and compact metadata. | Dimension numbering/order or glyph metadata changes. |
+| `client/src/insightCollections.js` | Collection retrieval and frontend memory cache. | Fetch lifecycle or cache semantics change. |
+| `client/src/insightSearch.js` | Keyword matching and excerpt helpers. | Matching rules, title/date formatting or excerpt behaviour changes. |
+| `client/src/startup.js` | Startup splash lifecycle. | Startup readiness or splash behaviour changes. |
+| `client/src/redesign.css` and `client/src/index.css` | Editorial design system and global styling. | Layout, responsive rules, animation or visual tokens change. |
+| `vercel.json` | Production build, output, function bundling and route handling. | Hosting or API routing configuration changes. |
+
+## 4. Route map
+
+![Reader navigation journey](docs/assets/diagrams/ux-navigation-flow.svg)
+
+| URL | Page | Main next action |
+|---|---|---|
+| `/` | Home | Browse a dimension or submit a global search. |
+| `/dimensions` | Dimensions switcher | Select a dimension. |
+| `/dimension/:name` | Dimension overview | View Insights or Switch Dimension. |
+| `/dimension/:name/insights` | Insights list / reader | Search locally, open an article, or switch dimension. |
+| `/why-this-exists` | Philosophy | Return to Home or use shared navigation. |
+| `/how-to-use-insights` | Reading guide | Return to Home or use shared navigation. |
+
+## 5. Search request map
+
+![Search journey](docs/assets/diagrams/search-flow.svg)
+
+### Home global search
+
+```text
+Reader submits query
         ↓
-Serverless API
+HomeInsightSearch
         ↓
-JSON Response
+loadInsightCollection() for each dimension
         ↓
-React Frontend
+GET /api/insights/:dimension (existing endpoint)
         ↓
-Rendered Insight UI
-```
-
----
-
-## 3. Repository Structure
-
-```txt
-learning-insights-lgc/
-├── api/
-│   └── insights/
-│       └── [dimension].js
-│
-├── client/
-│   ├── public/
-│   │   ├── insights/
-│   │   └── images/
-│   │
-│   └── src/
-│       ├── pages/
-│       ├── components/
-│       ├── App.jsx
-│       └── index.css
-│
-├── docs/
-├── README.md
-├── ARCHITECTURE.md
-└── SYSTEM_MAP.md
-```
-
----
-
-## 4. API Layer
-
-Location:
-
-```txt
-api/
-```
-
-Current Structure:
-
-```txt
-api/
-└── insights/
-    └── [dimension].js
-```
-
----
-
-### Purpose
-
-The API layer:
-
-- reads markdown files
-- converts them into JSON
-- sends structured data to frontend
-
----
-
-### Request Flow
-
-```txt
-Frontend Request
+Cached collections returned to Home search
         ↓
-/api/insights/:dimension
+Literal keyword matching
         ↓
-Filesystem Read
+Result list and excerpt
         ↓
-Markdown Extraction
+Navigate to dimension Insights route with article state
+```
+
+### Insights local search
+
+```text
+Dimension collection already loaded
         ↓
-JSON Response
+Reader types a local query
+        ↓
+findInsightMatches(currentCollection, query, dimensionNames)
+        ↓
+Filtered list, count, excerpt and highlight
 ```
 
----
+The local path does not fetch other dimensions. The global path does not run on every keystroke; it runs after submission.
 
-## 5. Frontend Structure
+## 6. Page ownership
 
-Location:
+### Home
 
-```txt
-client/src/
-```
+`Home.jsx` composes the hero/introduction, global search, twelve-dimension directory, and supporting publication sections. It is the primary discovery page.
 
----
+### Dimensions
 
-### Main Structure
+`DimensionsPage.jsx` is a compact secondary switcher. The `from` query parameter identifies the current dimension so the interface can mark it and provide a return action.
 
-```txt
-src/
-├── components/
-├── pages/
-├── index.css
-└── App.jsx
-```
+### Dimension overview
 
----
+`DimensionPage.jsx` resolves the route slug against the dimension metadata. It presents the dimension's description and focus information. The two intended actions are View Insights and Switch Dimension.
 
-## 6. Routing System
+### Insights list and reader
 
-Main routing is controlled by:
+`InsightsPage.jsx` loads the collection for the route dimension, displays the list, filters it locally, selects an article, and renders the selected Markdown. It also owns the reader's section navigation, reading progress, image viewer, and previous/next article navigation.
 
-```txt
-client/src/App.jsx
-```
+## 7. Asset map
 
----
+- Article evidence and diagrams: `client/public/images/`.
+- Markdown content: `client/public/insights/`.
+- Documentation diagrams: `docs/assets/diagrams/`.
+- Current UI screenshots: `docs/assets/screenshots/`.
 
-### Route Map
+Documentation screenshots must represent the current UI version and should not be confused with historical debugging screenshots. Keep the latter in their existing evidence locations.
 
-```txt
-/                         → Home
-/dimensions                  → dimensionsPage
-/dimension/:name             → dimensionPage
-/dimension/:name/insights    → InsightsPage
-/why-this-exists          → WhyThisExists
-/how-to-use-insights      → HowToUseInsights
-```
+## 8. How to trace a behaviour
 
----
+For a user-visible behaviour, follow this sequence:
 
-## 7. Page Ownership
+1. Find the route in `App.jsx`.
+2. Identify the owning page under `client/src/pages/`.
+3. Follow imported components and helper modules.
+4. For content, trace `loadInsightCollection` to the API handler.
+5. For rendering, trace the ReactMarkdown component mapping and CSS selectors.
+6. For production behaviour, inspect the root `vercel.json` and deployment documentation.
 
----
-
-### Home.jsx
-
-Purpose:
-- landing experience
-- CTA hierarchy
-- platform introduction
-- connected platforms access
-
-Responsibilities:
-- hero section
-- primary navigation
-- secondary navigation
-- external ecosystem access
-
----
-
-### dimensionsPage.jsx
-
-Purpose:
-- structured dimension exploration
-
-Responsibilities:
-- dimension listing
-- engineering categorization
-- exploration hierarchy
-
----
-
-### dimensionPage.jsx
-
-Purpose:
-- dimension-level explanation
-
-Responsibilities:
-- explain dimension purpose
-- explain expected insight type
-- guide exploration flow
-
----
-
-### InsightsPage.jsx
-
-Purpose:
-- insight rendering system
-
-Responsibilities:
-- fetch API data
-- render markdown
-- handle animations
-- manage insight navigation
-- render structured sections
-
----
-
-### WhyThisExists.jsx
-
-Purpose:
-- platform philosophy
-- engineering intent
-- learning methodology explanation
-
----
-
-### HowToUseInsights.jsx
-
-Purpose:
-- explain reading approach
-- explain insight extraction methodology
-- prevent passive reading behavior
-
----
-
-## 8. Content System
-
-Location:
-
-```txt
-client/public/insights/
-```
-
----
-
-### dimension Structure
-
-```txt
-client/public/insights/
-│
-├── frontend/
-│   ├── README.md
-│   └── insights/
-│
-├── backend/
-│   ├── README.md
-│   └── insights/
-│
-├── cloud/
-│   ├── README.md
-│   └── insights/
-│
-├── cloud-concepts/
-│   ├── README.md
-│   └── insights/
-│
-├── dsa/
-│   ├── README.md
-│   └── insights/
-│
-├── projects/
-│   ├── README.md
-│   └── insights/
-│
-├── failures-and-fixes/
-│   ├── README.md
-│   └── insights/
-│
-├── professional-communication/
-│   ├── README.md
-│   └── insights/
-│
-├── dbms/
-│   ├── README.md
-│   └── insights/
-│
-├── nosql/
-│   ├── README.md
-│   └── insights/
-│
-├── reasons-behind-thoughts/
-│   ├── README.md
-│   └── insights/
-│
-├── ai-and-ml/
-│   ├── README.md
-│   └── insights/
-│
-└── meta-learning/
-    ├── README.md
-    └── insights/
-```
-
----
-
-### Insight Structure
-
-Each dimension contains:
-
-```txt
-insights/
-└── *.md
-```
-
-Example:
-
-```txt
-client/public/insights/dsa/insights/
-└── 2026-05-10-arrays-and-big-o.md
-```
-
----
-
-## 9. Image System
-
-Location:
-
-```txt
-images/
-├── development-and-debugging-screenshots/
-├── engineering-thoughts-posts/
-├── images-from-learning/
-└── ...
-```
-### Learning Evidence Images
-
-The platform supports proof-backed learning through dedicated evidence images.
-
-Location:
-
-```txt
-client/public/images/images-from-learning/
----
-### Learning Evidence Images
-
-The platform supports proof-backed learning through dedicated evidence images.
-
-Location:
-
-```txt
-client/public/images/images-from-learning/
-```
-
-### Learning Evidence Images
-
-The platform supports proof-backed learning through dedicated evidence images.
-
-Location:
-
-```txt
-client/public/images/images-from-learning/
-```
-
-### Learning Evidence Images
-
-The platform supports proof-backed learning through dedicated evidence images.
-
-Location:
-
-```txt
-client/public/images/images-from-learning/
-
-### Purpose
-
-Stores:
-- debugging screenshots
-- engineering-thought posts
-- architecture visuals
-- rendering references
-
----
-
-### Markdown Image Usage
-
-Images are referenced as:
-
-```md
-![Alt Text](/images/folder/image.png)
-```
-
----
-
-### Current Image Categories
-
-```txt
-images/
-├── development-and-debugging-screenshots/
-├── engineering-thoughts-posts/
-├── images-from-learning/
-└── ...
-```
-
----
-
-## 10. Rendering Pipeline
-
----
-
-### Step-by-Step Flow
-
-#### 1. Markdown file created
-
-```txt
-/public/insights/dimension/insights/*.md
-```
-
-↓
-
-#### 2. API receives dimension request
-
-```txt
-/api/insights/:dimension
-```
-
-↓
-
-#### 3. API reads filesystem
-
-```js
-fs.readdirSync(...)
-```
-
-↓
-
-#### 4. Markdown content extracted
-
-```js
-fs.readFileSync(...)
-```
-
-↓
-
-#### 5. API converts to JSON
-
-```json
-{
-  "title": "...",
-  "category": "...",
-  "content": "..."
-}
-```
-
-↓
-
-#### 6. Frontend fetches insights
-
-```js
-fetch(...)
-```
-
-↓
-
-#### 7. ReactMarkdown renders content
-
-↓
-
-#### 8. CSS applies layout + animation
-
----
-
-## 11. Markdown Rendering Map
-
-Rendering uses:
-
-```txt
-ReactMarkdown
-```
-
----
-
-### Section Splitting
-
-Content split rule:
-
-```js
-split(/(?=\n## )/g)
-```
-
-Purpose:
-- convert markdown sections into render blocks
-- support animation pipeline
-- improve readability
-
----
-
-### Render Hierarchy
-
-```txt
-Insight
-  ↓
-Sections
-  ↓
-Cards
-  ↓
-Animated UI Blocks
-```
-
----
-
-## 12. Styling System
-
-Main stylesheet:
-
-```txt
-client/src/index.css
-```
-
----
-
-### Styling Responsibilities
-
-Controls:
-- layout
-- spacing
-- typography
-- CTA hierarchy
-- card systems
-- responsive behavior
-- animations
-- markdown rendering appearance
-
----
-
-## 13. Navigation Hierarchy
-
-The platform intentionally uses layered navigation.
-
----
-
-### Navigation Flow
-
-```txt
-Home
-  ↓
-dimensions
-  ↓
-dimension
-  ↓
-Insights
-  ↓
-Insight Detail
-```
-
-Purpose:
-- preserve focus
-- reduce overload
-- separate engineering layers clearly
-
----
-
-## 14. Connected Platform System
-
-Homepage provides controlled access to:
-
-```txt
-LGC Systems
-Founder Portfolio
-```
-
-Purpose:
-- ecosystem connection
-- external navigation
-- platform relationship visibility
-
-This avoids:
-- homepage clutter
-- excessive external exposure
-
----
-
-## 15. Responsive Development Workflow
-
-Development server:
-
-```txt
-vite --host
-```
-
-Purpose:
-- phone testing
-- real-device responsive debugging
-- touch interaction validation
-
----
-
-## 16. System Dependencies
-
-The platform depends on:
-
-- markdown file integrity
-- valid folder structure
-- consistent routing
-- proper image paths
-- API filesystem access
-- correct build configuration
-
----
-
-## 17. Failure Points
-
-If these fail:
-
-| Failure | Result |
-|---|---|
-| wrong folder path | insights fail to load |
-| invalid image path | images fail to render |
-| malformed markdown | broken section rendering |
-| API failure | blank insights page |
-| CSS overflow | layout instability |
-
----
-
-## 18. Current Architectural Characteristics
-
-The system is currently:
-
-- markdown-first
-- filesystem-driven
-- serverless-based
-- frontend-rendered
-- animation-supported
-- responsive-focused
-- dimension-organized
-- evidence-supported
-- README-driven dimensions
-- cross-dimension insight capable
-
----
-## 19. Meta Learning Layer
-
-The platform supports two forms of knowledge.
-
-### dimension Knowledge
-
-Examples:
-
-```txt
-Frontend
-Backend
-DBMS
-AI & ML
-Cloud Concepts
-```
-
-These preserve dimension-specific understanding.
-
----
-
-### Cross-dimension Insight
-
-Example:
-
-```txt
-AI & ML
-    ↓
-Embedding Exercise
-    ↓
-Insight:
-"Syntax Correct ≠ Logic Correct"
-    ↓
-Stored In:
-Meta Learning
-```
-
-Meta Learning exists to preserve insights whose usefulness extends beyond the dimension that revealed them.
-
-Purpose:
-
-- preserve transferable understanding
-- capture reasoning improvements
-- store engineering realizations
-- prevent valuable lessons from remaining trapped inside one dimension
----
-## 20. Future Expandability
-
-Potential future additions:
-
-```txt
-metadata system
-search layer
-tagging system
-graph-linked insights
-cross-dimension references
-reading analytics
-```
-
-while preserving:
-
-> markdown-first engineering insight architecture
-
----
-
-## Author
-
-**Ramalingam Jayavelu**  
-Founder & Builder — LGC Systems
-
-Focused on:
-- engineering learning systems
-- structured insight extraction
-- debugging-driven understanding
-- system-first thinking
-
----
-
-## Platform
-**Learn With Linga — Engineering Insights**
-**Version 1.1**
-
-Part of the LGC Systems ecosystem.
+This map is intended to reduce exploratory time without replacing code inspection.

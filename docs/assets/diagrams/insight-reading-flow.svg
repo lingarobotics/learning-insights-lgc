@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs><style>
+.bg{fill:#f5f3ee} .panel{fill:#fff;stroke:#222a35;stroke-width:2} .dark{fill:#18212d} .accent{fill:#b9e5ee} .warm{fill:#f1dfc7} .line{stroke:#27313d;stroke-width:3;fill:none} .dash{stroke:#687482;stroke-width:2;stroke-dasharray:8 8;fill:none} .h1{font:700 34px Arial,sans-serif;fill:#17212b} .sub{font:18px Arial,sans-serif;fill:#586575} .head{font:700 21px Arial,sans-serif;fill:#17212b} .body{font:17px Arial,sans-serif;fill:#354252} .small{font:14px Arial,sans-serif;fill:#657181} .white{fill:#fff} .tag{font:700 13px Arial,sans-serif;letter-spacing:1.5px;fill:#52606d}
+</style><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#27313d" stroke-width="1.7"/></marker></defs>
+<rect class="bg" width="100%" height="100%"/>
+<text x="70" y="75" class="tag">LEARN WITH LINGA / SYSTEM DOCUMENTATION</text>
+<text x="70" y="125" class="h1">Insight reading journey</text>
+<text x="70" y="160" class="sub">A selected article remains part of the current dimension collection.</text>
+<rect x="80" y="300" width="260" height="170" rx="10" class="warm"/>
+<text x="102" y="328" class="tag">COLLECTION</text>
+<text x="102" y="355" class="head">Dimension collection</text>
+<text x="102" y="386" class="body">Fetched once through</text>
+<text x="102" y="411" class="body">the existing API</text><rect x="430" y="300" width="260" height="170" rx="10" class="accent"/>
+<text x="452" y="328" class="tag">DISCOVERY</text>
+<text x="452" y="355" class="head">Article list</text>
+<text x="452" y="386" class="body">Scan titles and dates</text>
+<text x="452" y="411" class="body">Filter with local search</text><rect x="780" y="300" width="260" height="170" rx="10" class="panel"/>
+<text x="802" y="328" class="tag">STATE</text>
+<text x="802" y="355" class="head">Selected article</text>
+<text x="802" y="386" class="body">Selection from the</text>
+<text x="802" y="411" class="body">loaded collection</text><rect x="1130" y="300" width="240" height="170" rx="10" class="warm"/>
+<text x="1152" y="328" class="tag">PRESENTATION</text>
+<text x="1152" y="355" class="head">Reader</text>
+<text x="1152" y="386" class="body">Markdown + sections</text>
+<text x="1152" y="411" class="body">Images + progress</text><path d="M340 385 L430 385" class="line" marker-end="url(#arrow)"/><path d="M690 385 L780 385" class="line" marker-end="url(#arrow)"/><path d="M1040 385 L1130 385" class="line" marker-end="url(#arrow)"/><text x="80" y="600" class="head">Reader controls</text><text x="80" y="645" class="body">Section navigation  •  Reading progress  •  Image viewer  •  Previous / next article  •  Return to list</text><text x="80" y="720" class="small">Selecting an article does not request an individual article resource. The reader renders the selected Markdown already present in the collection.</text></svg>

@@ -1,121 +1,55 @@
-# Documentation — Learn With Linga
+# Documentation Index
 
-This folder contains structured documentation of the Learn With Linga system.
+This directory contains the maintained technical and product documentation for Learn With Linga. Each document has a distinct purpose; the index avoids maintaining several overlapping descriptions of the same system.
 
-It is not a feature showcase.
+## Start here
 
-It is a record of:
-- how the system is built  
-- how it behaves  
-- where it failed  
-- how it was fixed  
+| Document | Purpose | Read when... |
+|---|---|---|
+| [`../README.md`](../README.md) | Public-facing project introduction, product overview, key routes, architecture summary and repository map. | You are new to the project or need its concise overall explanation. |
+| [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | Architectural boundaries, responsibilities, data contract and explicit non-goals. | You need to understand or evaluate a technical change. |
+| [`../SYSTEM_MAP.md`](../SYSTEM_MAP.md) | Repository ownership, runtime flow and route map. | You need to locate the code responsible for a behaviour. |
 
----
+## Product and interaction documentation
 
-## Purpose
+### [UX and Navigation](UX_AND_NAVIGATION.md)
 
-This documentation exists to:
+Defines the purpose of each page, the primary and secondary navigation models, the global and local search journeys, reader interactions, browser navigation expectations, and responsive/accessibility principles. It is the reference for understanding the intended user experience.
 
-- Track system evolution  
-- Capture real debugging processes  
-- Preserve architectural decisions  
-- Provide clarity on internal behavior  
+## Runtime and content documentation
 
----
+### [System](SYSTEM.md)
 
-## Structure
+Explains how the application behaves at runtime: startup, route composition, collection retrieval, caching, page state, and the boundary between the serverless API and React.
 
-### SYSTEM.md
+### [Rendering](RENDERING.md)
 
-Explains how the system works.
+Explains how Markdown source becomes the visible article list and reader, including section handling, ReactMarkdown mappings, images, code, and CSS presentation.
 
-Includes:
-- architecture  
-- data flow  
-- frontend + backend interaction  
-- design decisions  
+### [Content Model](CONTENT_MODEL.md)
 
----
+Explains dimension directories, article file naming, image references, metadata ownership, and the expected authoring workflow.
 
-### DEPLOYMENT.md
+### [Deployment](DEPLOYMENT.md)
 
-Documents deployment process and issues.
+Documents the root Vercel project configuration, Vite build, serverless function packaging, API routing and deployment verification.
 
-Includes:
-- build pipeline  
-- Vercel configuration  
-- dependency handling  
-- deployment failures and fixes  
+## Historical engineering evidence
 
----
+### [Debugging](DEBUGGING.md)
 
-### RENDERING.md
+Preserves the project's debugging approach and selected historical failures. Treat screenshots and incident descriptions as evidence of the period in which they occurred, not as a description of the current UI.
 
-Explains how content is rendered.
+## Documentation assets
 
-Includes:
-- markdown → UI pipeline  
-- ReactMarkdown behavior  
-- image handling  
-- styling decisions  
+- `assets/diagrams/`: maintained system, navigation and search flow diagrams.
+- `assets/screenshots/`: current-version product screenshots. Capture fresh images when the UI changes; do not relabel historical screenshots as current.
 
----
+## Maintenance rules
 
-### DEBUGGING.md
-
-Captures debugging approach and tools.
-
-Includes:
-- DevTools usage  
-- identifying root causes  
-- debugging patterns  
-
----
-
-## FAILURES/
-
-Contains real failure logs.
-
-Each file documents:
-- what failed  
-- why it failed  
-- how it was fixed  
-
-Files are grouped by dimension:
-
-- deployment.md  
-- rendering.md  
-- ui.md  
-
----
-
-## SYSTEM_EVOLUTION.md
-
-Tracks how the system evolved over time.
-
-Includes:
-- UI changes  
-- architectural shifts  
-- major decisions  
-- iteration history  
-
----
-
-## How to Use
-
-- Start with SYSTEM.md to understand the system  
-- Refer FAILURES/ when debugging issues  
-- Use DEPLOYMENT.md and RENDERING.md for specific pipelines  
-- Use SYSTEM_EVOLUTION.md to understand design changes  
-
----
-
-## Important Note
-
-This documentation focuses on:
-
-- system behavior over features  
-- reasoning over implementation  
-- debugging over demonstration  
-
-It is intended to reflect real engineering work, not idealized outcomes
+1. Keep one authoritative explanation for each subject.
+2. Update the relevant document when implementation changes alter a route, data contract, content path, or user journey.
+3. Keep diagrams synchronized with the implemented flow.
+4. Label proposed or deferred features as proposals; do not describe them as current behaviour.
+5. Use current screenshot names with a versioned caption and capture date where useful.
+6. Do not duplicate the full README in the documentation folder.
