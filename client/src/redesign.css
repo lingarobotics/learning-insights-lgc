@@ -1523,12 +1523,6 @@
   overflow-wrap: anywhere;
 }
 
-.lwl-search-excerpt mark {
-  padding: 0 0.15em;
-  background: var(--signal);
-  color: var(--ink);
-}
-
 .lwl-status {
   display: flex;
   flex-direction: column;
@@ -2229,7 +2223,7 @@
   }
 }
 
-/* ---------- Engineering signal cursor ---------- */
+/* ---------- Origami paper-plane cursor ---------- */
 
 .lwl-cursor {
   position: fixed;
@@ -2237,7 +2231,7 @@
   top: 0;
   width: 0;
   height: 0;
-  z-index: 10000;
+  z-index: 9000;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;
@@ -2247,65 +2241,56 @@
   opacity: 1;
 }
 
-.lwl-cursor-frame {
+.lwl-cursor-plane {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  left: -32px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
+  transform-origin: 32px 20px;
+  will-change: transform;
 }
 
-.lwl-cursor.is-interactive .lwl-cursor-frame {
-  transform: scale(1.3);
+.lwl-cursor-svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  transform-origin: 32px 20px;
+  transition: scale 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter:
+    drop-shadow(0 0 0.6px rgba(240, 235, 225, 0.9))
+    drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
 }
 
-.lwl-cursor.is-pressed .lwl-cursor-frame {
-  transform: scale(0.78);
+.lwl-cursor.is-interactive .lwl-cursor-svg {
+  scale: 1.14;
 }
 
-.lwl-cursor-ring,
-.lwl-cursor-pulse {
-  position: absolute;
-  left: -17px;
-  top: -17px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+.lwl-cursor.is-pressed .lwl-cursor-svg {
+  scale: 0.92;
 }
 
-.lwl-cursor-ring {
-  border: 1px solid rgba(56, 189, 248, 0.7);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.22);
-  animation: lwl-cursor-breathe 3.2s ease-in-out infinite;
+.lwl-cursor-face-top {
+  fill: #f0ebe1;
+  stroke: #0b0d11;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
 }
 
-.lwl-cursor-pulse {
-  border: 1.5px solid #38bdf8;
-  opacity: 0;
+.lwl-cursor-face-bottom {
+  fill: #38bdf8;
+  stroke: #0b0d11;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
 }
 
-.lwl-cursor-corner {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border: 0 solid #38bdf8;
-}
-
-.lwl-cursor-corner.is-tl { left: -24px; top: -24px; border-top-width: 2px; border-left-width: 2px; }
-.lwl-cursor-corner.is-tr { left: 16px; top: -24px; border-top-width: 2px; border-right-width: 2px; }
-.lwl-cursor-corner.is-bl { left: -24px; top: 16px; border-bottom-width: 2px; border-left-width: 2px; }
-.lwl-cursor-corner.is-br { left: 16px; top: 16px; border-bottom-width: 2px; border-right-width: 2px; }
-
-.lwl-cursor-dot {
-  position: absolute;
-  left: -2px;
-  top: -2px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #38bdf8;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+.lwl-cursor-crease {
+  fill: none;
+  stroke: #0b0d11;
+  stroke-opacity: 0.55;
+  stroke-width: 0.6;
+  stroke-linecap: round;
 }
 
 html.lwl-cursor-custom,
@@ -2313,18 +2298,323 @@ html.lwl-cursor-custom * {
   cursor: none !important;
 }
 
-@keyframes lwl-cursor-breathe {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .lwl-cursor,
+  .lwl-cursor-svg {
+    transition: none;
+  }
+}
+
+/* ---------- Home insight search ---------- */
+
+
+.lwl-search-match-list {
+  margin: 0 0 2.5rem;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--paper);
+}
+
+.lwl-search-match {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--paper);
+  text-decoration: none;
+  transition: background 0.15s ease, padding 0.2s ease, border-color 0.15s ease;
+}
+
+.lwl-search-match:hover {
+  padding-left: 1.1rem;
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
+}
+
+.lwl-search-match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lwl-search-match-dimension {
+  color: var(--accent);
+}
+
+.lwl-search-match-date {
+  color: var(--signal);
+}
+
+.lwl-search-match-title {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.lwl-search-match-open {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lwl-search-match mark,
+.lwl-search-excerpt mark,
+.lwl-archive-title mark {
+  padding: 0 0.15em;
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.lwl-search-retry {
+  align-self: flex-start;
+}
+/* ---------- Launch screen (static shell in index.html) ---------- */
+
+.lwl-loading {
+  overflow: hidden;
+}
+
+.lwl-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 4vh, 2.5rem) clamp(1rem, 5vw, 2.5rem);
+  overflow: hidden;
+  background: #0b0d11;
+  color: #f0ebe1;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: opacity 0.45s ease;
+}
+
+.lwl-splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lwl-splash-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  pointer-events: none;
+}
+
+.lwl-splash-tick {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid #4b5465;
+}
+
+.lwl-splash-tick.is-tl { left: 1rem; top: 1rem; border-top-width: 2px; border-left-width: 2px; }
+.lwl-splash-tick.is-tr { right: 1rem; top: 1rem; border-top-width: 2px; border-right-width: 2px; }
+.lwl-splash-tick.is-bl { left: 1rem; bottom: 1rem; border-bottom-width: 2px; border-left-width: 2px; }
+.lwl-splash-tick.is-br { right: 1rem; bottom: 1rem; border-bottom-width: 2px; border-right-width: 2px; }
+
+.lwl-splash-top {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  width: 100%;
+  max-width: 1040px;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9aa3b2;
+}
+
+.lwl-splash-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(78vw, 360px);
+  aspect-ratio: 1;
+}
+
+.lwl-splash-ring {
+  position: absolute;
+  inset: 2%;
+  border: 1px solid #4b5465;
+  border-radius: 50%;
+}
+
+.lwl-splash-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#4b5465 0deg 0.9deg, transparent 0.9deg 5deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 92%, #000 93%);
+  mask: radial-gradient(circle closest-side, transparent 92%, #000 93%);
+}
+
+.lwl-splash-ring::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border: 1.5px dashed #38bdf8;
+  border-radius: 50%;
+}
+
+.lwl-splash-plane {
+  position: relative;
+  width: min(46vw, 170px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.18));
+}
+
+.lwl-splash-face-top,
+.lwl-splash-face-bottom,
+.lwl-splash-crease {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.lwl-splash-face-top {
+  fill: #f0ebe1;
+  stroke: #0b0d11;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  animation: lwl-splash-unfold-top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+
+.lwl-splash-face-bottom {
+  fill: #38bdf8;
+  stroke: #0b0d11;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  animation: lwl-splash-unfold-bottom 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+
+.lwl-splash-crease {
+  fill: none;
+  stroke: #0b0d11;
+  stroke-opacity: 0.55;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: lwl-splash-draw 0.6s ease 0.05s forwards;
+}
+
+.lwl-splash-copy {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.lwl-splash-copy img {
+  width: 56px;
+  height: 56px;
+}
+
+.lwl-splash-title {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Source Serif 4", Georgia, serif;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #f0ebe1;
+}
+
+.lwl-splash-tagline {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #c9c4b8;
+}
+
+.lwl-splash-foot {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.lwl-splash-progress {
+  position: relative;
+  width: min(220px, 60vw);
+  height: 2px;
+  overflow: hidden;
+  background: #2a303b;
+}
+
+.lwl-splash-progress span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: #ffd23f;
+  animation: lwl-splash-sweep 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+.lwl-splash-status {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9aa3b2;
+}
+
+@keyframes lwl-splash-unfold-top {
+  from { opacity: 0; transform: translate(-10px, -6px) rotate(-14deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lwl-splash-unfold-bottom {
+  from { opacity: 0; transform: translate(-10px, 6px) rotate(14deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lwl-splash-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes lwl-splash-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(260%); }
+}
+
+@media (max-width: 560px) {
+  .lwl-splash-top {
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lwl-cursor,
-  .lwl-cursor-frame {
-    transition: none;
+  .lwl-splash,
+  .lwl-splash * {
+    animation: none !important;
+    transition: none !important;
   }
 
-  .lwl-cursor-ring {
-    animation: none;
+  .lwl-splash-crease {
+    stroke-dashoffset: 0;
   }
 }

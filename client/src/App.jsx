@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import Home from "./pages/Home";
 import DimensionsPage from "./pages/DimensionsPage";
@@ -8,33 +8,16 @@ import InsightsPage from "./pages/InsightsPage";
 import WhyThisExists from "./pages/WhyThisExists";
 import HowToUseInsights from "./pages/HowToUseInsights";
 
-import SplashScreen from "./components/SplashScreen";
 import EngineeringCursor from "./components/EngineeringCursor";
+import { dismissSplash, waitForStartup } from "./startup";
 
 import "./index.css";
 
 function App() {
-  const [isAppReady, setIsAppReady] = useState(false);
-
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsAppReady(true);
-    }, 3500);
-
-    return () => clearTimeout(timer);
+    waitForStartup().then(dismissSplash);
   }, []);
 
-  // 🔥 SPLASH SCREEN
-  if (!isAppReady) {
-    return (
-      <SplashScreen
-        isVisible={true}
-        isFadingOut={false}
-      />
-    );
-  }
-
-  // 🔥 APP ROUTES
   return (
     <BrowserRouter>
       <Routes>

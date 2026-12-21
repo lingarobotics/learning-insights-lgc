@@ -3,6 +3,10 @@ import { useEffect, useRef } from "react";
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
+const REST_HEADING = -30;
+const IDLE_MS = 320;
+const MOVE_EPSILON = 0.35;
+
 const EDITABLE_SELECTOR =
   'input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="color"]), textarea, [contenteditable]:not([contenteditable="false"])';
 
@@ -19,14 +23,22 @@ function resolveMode(element, pressedFromNative) {
   return element.closest(TEXT_SELECTOR) ? "native" : "custom";
 }
 
-function attachCursor(root, pulse) {
+const toDegrees = (radians) => (radians * 180) / Math.PI;
+const normalizeAngle = (degrees) => ((((degrees + 180) % 360) + 360) % 360) - 180;
+
+function attachCursor(root, plane, svg) {
   const html = document.documentElement;
   const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
 
-  const goal = { x: 0, y: 0 };
-  const position = { x: 0, y: 0 };
+  const pointer = { x: 0, y: 0 };
+  const pending = { x: 0, y: 0 };
+  const drift = { x: 0, y: 0 };
+  let heading = REST_HEADING;
+  let movementHeading = REST_HEADING;
+  let bank = 0;
+  let lastMoveAt = -Infinity;
   let frame = 0;
-  let pulseAnimation = null;
+  let foldAnimation = null;
   let inside = false;
   let mode = null;
   let interactive = false;
@@ -44,36 +56,57 @@ function attachCursor(root, pulse) {
     applyVisibility();
   };
 
-  const follow = () => {
+  const render = (now) => {
+    frame = 0;
+    root.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+
     if (reducedMotion.matches) {
-      position.x = goal.x;
-      position.y = goal.y;
-    } else {
-      position.x += (goal.x - position.x) * 0.25;
-      position.y += (goal.y - position.y) * 0.25;
+      plane.style.transform = `rotate(${REST_HEADING}deg)`;
+      return;
     }
+
+    drift.x = drift.x * 0.6 + pending.x * 0.4;
+    drift.y = drift.y * 0.6 + pending.y * 0.4;
+    pending.x = 0;
+    pending.y = 0;
+
+    if (Math.hypot(drift.x, drift.y) > MOVE_EPSILON) {
+      movementHeading = toDegrees(Math.atan2(drift.y, drift.x));
+      lastMoveAt = now;
+    }
+
+    const moving = now - lastMoveAt < IDLE_MS;
+    const turn = normalizeAngle((moving ? movementHeading : REST_HEADING) - heading) * 0.16;
+    heading += turn;
+
+    const bankTarget = Math.max(-10, Math.min(10, turn * 4));
+    bank += (bankTarget - bank) * 0.2;
+
+    plane.style.transform = `rotate(${heading}deg) scaleY(${1 - Math.min(Math.abs(bank) / 40, 0.25)})`;
 
     const settled =
-      Math.abs(goal.x - position.x) < 0.1 && Math.abs(goal.y - position.y) < 0.1;
-    if (settled) {
-      position.x = goal.x;
-      position.y = goal.y;
-    }
-
-    root.style.transform = `translate3d(${position.x}px, ${position.y}px, 0)`;
-    frame = settled ? 0 : requestAnimationFrame(follow);
+      !moving &&
+      Math.abs(turn) < 0.02 &&
+      Math.abs(bank) < 0.02 &&
+      Math.hypot(drift.x, drift.y) < 0.05;
+    if (!settled) frame = requestAnimationFrame(render);
   };
 
-  const playPulse = () => {
-    if (reducedMotion.matches || typeof pulse.animate !== "function") return;
+  const scheduleRender = () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  };
 
-    pulseAnimation?.cancel();
-    pulseAnimation = pulse.animate(
+  const playFold = () => {
+    if (reducedMotion.matches || typeof svg.animate !== "function") return;
+
+    foldAnimation?.cancel();
+    foldAnimation = svg.animate(
       [
-        { transform: "scale(0.5)", opacity: 0.9 },
-        { transform: "scale(2.4)", opacity: 0 },
+        { transform: "scale(1, 1) rotate(0deg)" },
+        { transform: "scale(0.9, 0.8) rotate(-7deg)", offset: 0.4 },
+        { transform: "scale(1, 1) rotate(0deg)" },
       ],
-      { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+      { duration: 360, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
     );
   };
 
@@ -84,14 +117,16 @@ function attachCursor(root, pulse) {
       return;
     }
 
-    goal.x = event.clientX;
-    goal.y = event.clientY;
-
     if (!inside) {
       inside = true;
-      position.x = goal.x;
-      position.y = goal.y;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
     }
+
+    pending.x += event.clientX - pointer.x;
+    pending.y += event.clientY - pointer.y;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
 
     if (event.target !== lastTarget) {
       lastTarget = event.target;
@@ -105,7 +140,7 @@ function attachCursor(root, pulse) {
     }
 
     applyVisibility();
-    if (!frame) frame = requestAnimationFrame(follow);
+    scheduleRender();
   };
 
   const onPointerDown = (event) => {
@@ -115,7 +150,7 @@ function attachCursor(root, pulse) {
     pressStartedNative = mode === "native";
     if (!pressStartedNative) {
       root.classList.add("is-pressed");
-      playPulse();
+      playFold();
     }
   };
 
@@ -135,6 +170,8 @@ function attachCursor(root, pulse) {
     applyVisibility();
   };
 
+  plane.style.transform = `rotate(${REST_HEADING}deg)`;
+
   document.addEventListener("pointermove", onPointerMove, { passive: true });
   document.addEventListener("pointerdown", onPointerDown);
   document.addEventListener("pointerup", onPointerRelease);
@@ -149,7 +186,7 @@ function attachCursor(root, pulse) {
     document.removeEventListener("pointerout", onPointerOut);
 
     cancelAnimationFrame(frame);
-    pulseAnimation?.cancel();
+    foldAnimation?.cancel();
 
     html.classList.remove("lwl-cursor-custom");
     root.classList.remove("is-visible", "is-interactive", "is-pressed");
@@ -158,17 +195,18 @@ function attachCursor(root, pulse) {
 
 function EngineeringCursor() {
   const rootRef = useRef(null);
-  const pulseRef = useRef(null);
+  const planeRef = useRef(null);
+  const svgRef = useRef(null);
 
   useEffect(() => {
-    const root = rootRef.current;
-    const pulse = pulseRef.current;
     const finePointer = window.matchMedia(FINE_POINTER_QUERY);
     let detach = null;
 
     const sync = () => {
       detach?.();
-      detach = finePointer.matches ? attachCursor(root, pulse) : null;
+      detach = finePointer.matches
+        ? attachCursor(rootRef.current, planeRef.current, svgRef.current)
+        : null;
     };
 
     finePointer.addEventListener("change", sync);
@@ -182,15 +220,18 @@ function EngineeringCursor() {
 
   return (
     <div ref={rootRef} className="lwl-cursor" aria-hidden="true">
-      <span ref={pulseRef} className="lwl-cursor-pulse" />
-      <span className="lwl-cursor-frame">
-        <span className="lwl-cursor-ring" />
-        <span className="lwl-cursor-corner is-tl" />
-        <span className="lwl-cursor-corner is-tr" />
-        <span className="lwl-cursor-corner is-bl" />
-        <span className="lwl-cursor-corner is-br" />
-        <span className="lwl-cursor-dot" />
-      </span>
+      <div ref={planeRef} className="lwl-cursor-plane">
+        <svg
+          ref={svgRef}
+          className="lwl-cursor-svg"
+          viewBox="-32 -20 40 40"
+          focusable="false"
+        >
+          <path className="lwl-cursor-face-top" d="M0 0 L-23 -10 L-14 0 Z" />
+          <path className="lwl-cursor-face-bottom" d="M0 0 L-14 0 L-23 10 Z" />
+          <path className="lwl-cursor-crease" d="M0 0 L-14 0" />
+        </svg>
+      </div>
     </div>
   );
 }

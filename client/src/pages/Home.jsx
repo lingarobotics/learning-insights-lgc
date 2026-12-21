@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import PageShell from "../components/SiteChrome";
 import Reveal from "../components/Reveal";
+import HomeInsightSearch from "../components/HomeInsightSearch";
 import { dimensionMeta, dimensionOrder } from "../dimensionMeta";
 import { dimensionInfo } from "../dimensionInfo";
 
@@ -111,6 +112,8 @@ function Home() {
               The twelve dimensions
             </h2>
           </header>
+
+          <HomeInsightSearch />
 
           <ol className="lwl-toc">
             {dimensionOrder.map((slug) => (
