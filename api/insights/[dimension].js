@@ -18,12 +18,12 @@ export default function handler(req, res) {
     }
 
     stage = "resolve-content-directory";
-    const insightsRoot = path.join(
-      process.cwd(),
-      "client",
-      "public",
-      "insights"
-    );
+    const insightsRoot =
+      [
+        path.join(process.cwd(), "client", "public", "insights"),
+        path.join(process.cwd(), "public", "insights"),
+      ].find((candidate) => fs.existsSync(candidate)) ||
+      path.join(process.cwd(), "client", "public", "insights");
 
     if (!fs.existsSync(insightsRoot)) {
       const error = new Error(
