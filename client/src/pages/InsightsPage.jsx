@@ -1,8 +1,56 @@
-import { useParams, Link } from "react-router-dom";
+import { useLocation, useParams, Link } from "react-router-dom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 
 import PageShell from "../components/SiteChrome";
+import HighlightedText from "../components/HighlightedText";
+import { loadInsightCollection } from "../insightCollections";
+import {
+  dimensionSearchNames,
+  findInsightMatches,
+  formatInsightDate,
+  formatInsightTitle,
+} from "../insightSearch";
+
+function InsightSearch({ value, onChange, matchCount, total }) {
+  const status =
+    matchCount === null
+      ? ""
+      : `${matchCount} of ${total} ${total === 1 ? "insight" : "insights"} matched`;
+
+  return (
+    <div className="lwl-search" role="search">
+      <label className="lwl-search-label" htmlFor="lwl-insight-search">
+        Search insights
+      </label>
+      <div className="lwl-search-field">
+        <input
+          id="lwl-insight-search"
+          type="search"
+          className="lwl-search-input"
+          value={value}
+          placeholder="Title, dimension or article text"
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby="lwl-insight-search-status"
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {value !== "" && (
+          <button
+            type="button"
+            className="lwl-btn lwl-btn-secondary lwl-btn-sm"
+            onClick={() => onChange("")}
+          >
+            Clear search
+          </button>
+        )}
+      </div>
+      <p id="lwl-insight-search-status" className="lwl-search-status" role="status">
+        {status}
+      </p>
+    </div>
+  );
+}
 
 function InsightImage({ src, alt, onOpen }) {
   const [failed, setFailed] = useState(false);
@@ -144,6 +192,8 @@ function ImageViewer({ image, onClose }) {
 
 function InsightsPage() {
   const { name } = useParams();
+  const location = useLocation();
+  const requestedArticle = location.state?.article;
 
   const [insightLoad, setInsightLoad] = useState({
     name,
@@ -157,6 +207,8 @@ function InsightsPage() {
   const loadError = isCurrentDimension ? insightLoad.error : "";
   const [selectionState, setSelectionState] = useState({ name, item: null });
   const selected = selectionState.name === name ? selectionState.item : null;
+  const [searchState, setSearchState] = useState({ name, query: "" });
+  const query = searchState.name === name ? searchState.query : "";
   const [imageViewerState, setImageViewerState] = useState({ name, image: null });
   const zoomImage = imageViewerState.name === name ? imageViewerState.image : null;
 
@@ -167,6 +219,7 @@ function InsightsPage() {
   const lastOpenedIndex = useRef(null);
   const zoomTrigger = useRef(null);
   const currentDimensionRef = useRef(name);
+  const handledArticleRef = useRef(null);
 
   // The route key changes synchronously, so clear the old dimension's state before paint.
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -175,6 +228,7 @@ function InsightsPage() {
     currentDimensionRef.current = name;
     setSelectionState({ name, item: null });
     setImageViewerState({ name, image: null });
+    setSearchState({ name, query: "" });
     sectionRefs.current = [];
     rowRefs.current = [];
     lastOpenedIndex.current = null;
@@ -187,26 +241,8 @@ function InsightsPage() {
   useEffect(() => {
     let isCurrentRequest = true;
 
-    fetch(`/api/insights/${name}`)
-      .then(async (res) => {
-        let data;
-        try {
-          data = await res.json();
-        } catch {
-          const contentType = res.headers.get("content-type") || "unknown content type";
-          throw new Error(
-            `The insights API returned ${contentType} instead of JSON (HTTP ${res.status}).`
-          );
-        }
-
-        if (!res.ok) {
-          throw new Error(data.error || `The insights API failed (HTTP ${res.status}).`);
-        }
-
-        if (!Array.isArray(data)) {
-          throw new Error("The insights API returned an unexpected response.");
-        }
-
+    loadInsightCollection(name)
+      .then((data) => {
         if (isCurrentRequest) {
           setInsightLoad({ name, loading: false, error: "", insights: data });
         }
@@ -284,6 +320,21 @@ function InsightsPage() {
     setSelectionState({ name, item });
   };
 
+  // Open an article chosen from the Home search, once per navigation
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!requestedArticle || loading || handledArticleRef.current === requestedArticle) return;
+
+    handledArticleRef.current = requestedArticle;
+    const loaded = insightLoad.insights;
+    const index = loaded.findIndex((item) => item.title === requestedArticle);
+    if (index === -1) return;
+
+    lastOpenedIndex.current = index;
+    setSelectionState({ name, item: loaded[index] });
+  }, [name, requestedArticle, loading, insightLoad.insights]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   const openImage = useCallback((image, trigger) => {
     zoomTrigger.current = trigger;
     setImageViewerState({ name, image });
@@ -309,27 +360,6 @@ function InsightsPage() {
     return content.split(/(?=\n## )/g);
   };
 
-  // Format date
-  const formatDate = (title) => {
-    const match = title?.match(/\d{4}-\d{2}-\d{2}/);
-
-    if (!match) return null;
-
-    const [year, month, day] = match[0].split("-");
-
-    return `${day}-${month}-${year}`;
-  };
-
-  // Clean title
-  const formatTitle = (title) => {
-    if (!title) return "";
-
-    return title
-      .replace(/^\d{4}-\d{2}-\d{2}-/, "")
-      .replace(/-/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
-  };
-
   const getSectionLabel = (section, idx) => {
     const match = section.match(/^\s*##\s+(.+)$/m);
     if (!match || !/^\s*##\s/.test(section)) {
@@ -349,6 +379,11 @@ function InsightsPage() {
   };
 
   const dimensionLabel = name.replace(/-/g, " ");
+  const updateQuery = (value) => setSearchState({ name, query: value });
+  const searchTerm = query.trim();
+  const searchResults = searchTerm
+    ? findInsightMatches(insights, searchTerm, dimensionSearchNames(name))
+    : null;
   const sections = selected ? getSections(selected.content) : [];
   const selectedIndex = selected ? insights.indexOf(selected) : -1;
   const previousInsight = selectedIndex > 0 ? insights[selectedIndex - 1] : null;
@@ -468,34 +503,91 @@ function InsightsPage() {
                   <span>No insights are available for this dimension yet.</span>
                 </p>
               ) : (
-                <ol className="lwl-archive-list">
-                  {insights.map((item, index) => (
-                    <li key={index}>
-                      <button
-                        type="button"
-                        ref={(el) => (rowRefs.current[index] = el)}
-                        className="lwl-archive-row"
-                        onClick={() => openInsight(item, index)}
-                      >
-                        <span className="lwl-archive-no">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
+                <>
+                  <InsightSearch
+                    value={query}
+                    onChange={updateQuery}
+                    matchCount={searchResults ? searchResults.length : null}
+                    total={insights.length}
+                  />
 
-                        <span className="lwl-archive-date">
-                          {formatDate(item.title) || ""}
-                        </span>
+                  {searchResults && searchResults.length === 0 && (
+                    <p className="lwl-status" role="status">
+                      <strong>No insights match &ldquo;{searchTerm}&rdquo;</strong>
+                      <span>Try a different keyword, or clear the search to see the full archive.</span>
+                    </p>
+                  )}
 
-                        <span className="lwl-archive-title">
-                          {formatTitle(item.title)}
-                        </span>
+                  {searchResults && searchResults.length > 0 && (
+                    <ol className="lwl-archive-list">
+                      {searchResults.map(({ item, index, title, date, excerpt, where }) => (
+                        <li key={index}>
+                          <button
+                            type="button"
+                            ref={(el) => (rowRefs.current[index] = el)}
+                            className="lwl-archive-row"
+                            onClick={() => openInsight(item, index)}
+                          >
+                            <span className="lwl-archive-no">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
 
-                        <span className="lwl-archive-open">
-                          Open <span aria-hidden="true">&rarr;</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+                            <span className="lwl-archive-date">{date || ""}</span>
+
+                            <span className="lwl-archive-title">
+                              <HighlightedText text={title} term={searchTerm} />
+                              <span className="lwl-search-where">
+                                Matched in {where.join(", ")}
+                              </span>
+                              {excerpt && (
+                                <span className="lwl-search-excerpt">
+                                  {excerpt.leading && "… "}
+                                  <HighlightedText text={excerpt.text} term={searchTerm} />
+                                  {excerpt.trailing && " …"}
+                                </span>
+                              )}
+                            </span>
+
+                            <span className="lwl-archive-open">
+                              Open <span aria-hidden="true">&rarr;</span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  {!searchResults && (
+                    <ol className="lwl-archive-list">
+                      {insights.map((item, index) => (
+                        <li key={index}>
+                          <button
+                            type="button"
+                            ref={(el) => (rowRefs.current[index] = el)}
+                            className="lwl-archive-row"
+                            onClick={() => openInsight(item, index)}
+                          >
+                            <span className="lwl-archive-no">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+
+                            <span className="lwl-archive-date">
+                              {formatInsightDate(item.title) || ""}
+                            </span>
+
+                            <span className="lwl-archive-title">
+                              {formatInsightTitle(item.title)}
+                            </span>
+
+                            <span className="lwl-archive-open">
+                              Open <span aria-hidden="true">&rarr;</span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </>
               )}
 
 
@@ -520,8 +612,8 @@ function InsightsPage() {
 
             <p className="lwl-reader-meta">
               <span>{dimensionLabel}</span>
-              {formatDate(selected.title) && (
-                <span>On {formatDate(selected.title)}</span>
+              {formatInsightDate(selected.title) && (
+                <span>On {formatInsightDate(selected.title)}</span>
               )}
               <span>{readingMinutes} min read</span>
             </p>
@@ -550,7 +642,7 @@ function InsightsPage() {
               ref={readerRef}
               tabIndex={-1}
               className="lwl-prose-wrap"
-              aria-label={formatTitle(selected.title)}
+              aria-label={formatInsightTitle(selected.title)}
             >
 
               {/* SECTION INDEX (mobile) */}
@@ -596,7 +688,7 @@ function InsightsPage() {
                       onClick={() => openInsight(previousInsight, selectedIndex - 1)}
                     >
                       <span className="lwl-label">Previous insight</span>
-                      <strong>{formatTitle(previousInsight.title)}</strong>
+                      <strong>{formatInsightTitle(previousInsight.title)}</strong>
                     </button>
                   ) : (
                     <span />
@@ -609,7 +701,7 @@ function InsightsPage() {
                       onClick={() => openInsight(nextInsight, selectedIndex + 1)}
                     >
                       <span className="lwl-label">Next insight</span>
-                      <strong>{formatTitle(nextInsight.title)}</strong>
+                      <strong>{formatInsightTitle(nextInsight.title)}</strong>
                     </button>
                   ) : (
                     <span />

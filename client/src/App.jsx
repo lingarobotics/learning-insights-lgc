@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 
 import Home from "./pages/Home";
 import DimensionsPage from "./pages/DimensionsPage";
@@ -8,34 +8,16 @@ import InsightsPage from "./pages/InsightsPage";
 import WhyThisExists from "./pages/WhyThisExists";
 import HowToUseInsights from "./pages/HowToUseInsights";
 
-import SplashScreen from "./components/SplashScreen";
+import EngineeringCursor from "./components/EngineeringCursor";
+import { reportAppMounted } from "./startup";
 
 import "./index.css";
 
-function App() {
-  const [isAppReady, setIsAppReady] = useState(false);
+function AppRoutes() {
+  const { pathname } = useLocation();
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsAppReady(true);
-    }, 3500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  // 🔥 SPLASH SCREEN
-  if (!isAppReady) {
-    return (
-      <SplashScreen
-        isVisible={true}
-        isFadingOut={false}
-      />
-    );
-  }
-
-  // 🔥 APP ROUTES
   return (
-    <BrowserRouter>
+    <div key={pathname} className="lwl-route">
       <Routes>
 
         {/* HOME */}
@@ -75,6 +57,19 @@ function App() {
         />
 
       </Routes>
+    </div>
+  );
+}
+
+function App() {
+  useEffect(() => {
+    reportAppMounted();
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+      <EngineeringCursor />
     </BrowserRouter>
   );
 }

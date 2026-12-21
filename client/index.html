@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="lwl-loading">
   <head>
     <meta charset="UTF-8" />
 
@@ -52,7 +52,65 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="lwl-splash" class="lwl-splash">
+      <div class="lwl-splash-grid" aria-hidden="true"></div>
+      <span class="lwl-splash-tick is-tl" aria-hidden="true"></span>
+      <span class="lwl-splash-tick is-tr" aria-hidden="true"></span>
+      <span class="lwl-splash-tick is-bl" aria-hidden="true"></span>
+      <span class="lwl-splash-tick is-br" aria-hidden="true"></span>
+
+      <div class="lwl-splash-top">
+        <span>Engineering Insights Journal</span>
+        <span>Reason first, memorize never</span>
+      </div>
+
+      <div class="lwl-splash-stage" aria-hidden="true">
+        <div class="lwl-splash-ring"></div>
+        <svg class="lwl-splash-plane" viewBox="-32 -20 40 40" focusable="false">
+          <path class="lwl-splash-face-top" d="M0 0 L-23 -10 L-14 0 Z" />
+          <path class="lwl-splash-face-bottom" d="M0 0 L-14 0 L-23 10 Z" />
+          <path class="lwl-splash-crease" d="M0 0 L-14 0" />
+        </svg>
+      </div>
+
+      <div class="lwl-splash-copy">
+        <img src="/learn-with-linga-logo-circular.png" alt="" width="56" height="56" />
+        <p class="lwl-splash-title">Learn With Linga</p>
+        <p class="lwl-splash-tagline">Learning is not memorizing — it is reasoning.</p>
+      </div>
+
+      <div class="lwl-splash-foot">
+        <div class="lwl-splash-meter">
+          <div
+            class="lwl-splash-progress"
+            role="progressbar"
+            aria-label="Loading progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            data-splash-track
+          >
+            <span data-splash-fill></span>
+          </div>
+          <p class="lwl-splash-percent" data-splash-percent aria-hidden="true">0%</p>
+        </div>
+        <p class="lwl-splash-status" role="status" data-splash-message>Loading Insights...</p>
+      </div>
+    </div>
+
+    <div id="root" inert></div>
+
+    <script>
+      // Fallback if the application never mounts, so the page is never stuck behind the splash.
+      setTimeout(function () {
+        if (document.documentElement.dataset.lwlReady) return;
+        var splash = document.getElementById("lwl-splash");
+        if (!splash) return;
+        splash.remove();
+        document.getElementById("root").inert = false;
+        document.documentElement.classList.remove("lwl-loading");
+      }, 12000);
+    </script>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>
