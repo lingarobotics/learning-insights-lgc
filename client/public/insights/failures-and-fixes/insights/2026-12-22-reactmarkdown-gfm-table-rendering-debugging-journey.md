@@ -385,7 +385,7 @@ The existing custom table renderer could receive the parsed table structure and 
 
 The result was the expected table layout.
 
-![Final screenshot showing the Markdown table rendering correctly](/images/development-and-debugging-screenshots/finally-the-table-renders-perfect-solution-got..png)
+![Final screenshot showing the Markdown table rendering correctly](/images/development-and-debugging-screenshots/finally-the-table-renders-perfect-solution-got.png)
 
 This confirmed that the issue was not caused by the Markdown content itself or by the existing custom table presentation component.
 
