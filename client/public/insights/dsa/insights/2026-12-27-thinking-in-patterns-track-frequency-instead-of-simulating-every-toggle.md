@@ -129,11 +129,103 @@ Otherwise, I started with zero and incremented it.
 
 This allowed me to calculate the frequencies in a single traversal.
 
+There is something worth mentioning about this decision.
+
+I didn't arrive at HashMap completely unfamiliar with the concept.
+
+In an earlier learning session, the same AI had helped me understand that **HashMap is useful when a problem requires frequency counting**.
+
+That learning stayed with me.
+
+Today, when I identified frequency as the information I needed, I remembered that concept and independently chose HashMap.
+
+I didn't need to ask AI which data structure to use this time.
+
+An earlier learning had already helped me make that decision.
+
 ---
 
-## 4. Extracting the Bulbs That Remain ON
+## 4. An Unexpected Implementation Learning: Iterating Through HashMap
 
-After calculating the frequencies, the remaining task was straightforward.
+After calculating the frequencies, I wanted to iterate through the HashMap and extract the bulbs that remained ON.
+
+Since I was already familiar with enhanced `for-each` loops, I casually tried using the HashMap just like an array or a list.
+
+My attempt looked like this:
+
+```java
+for (int bulb : bulbFreq) {
+    // Check frequency and extract the bulb
+}
+```
+
+But it threw a compilation error.
+
+The error pointed directly at the iteration statement:
+
+```java
+for (int bulb : bulbFreq)
+```
+
+That made me realize that something was wrong with the way I was trying to iterate.
+
+I already knew how to use an enhanced `for-each` loop with arrays and lists, but I wasn't aware of how HashMap iteration worked in Java.
+
+So, I went to AI.
+
+Not to ask:
+
+> "Give me the solution."
+
+Not to ask it to rewrite my code.
+
+I asked one specific question:
+
+> **"Can HashMap be iterable?"**
+
+AI explained that `HashMap` does not directly implement the `Iterable` interface. That's why I couldn't use the map itself directly in an enhanced `for-each` loop.
+
+Then I asked how to iterate through it.
+
+It introduced me to three collection-view methods:
+
+- `keySet()` to iterate through keys.
+- `values()` to iterate through values.
+- `entrySet()` to iterate through key-value pairs.
+
+For my requirement, I only needed the bulb numbers, which were the keys.
+
+So, the solution was simply:
+
+```java
+for (int bulb : bulbFreq.keySet()) {
+    // Access each bulb
+}
+```
+
+Just by adding `.keySet()`, the iteration problem was solved.
+
+I could continue with the approach I had already designed.
+
+This was a small change in code, but a meaningful addition to my Java knowledge.
+
+I already knew why I needed HashMap.
+
+I already knew what information I wanted to store.
+
+But I didn't know how to iterate through its keys.
+
+Now I do.
+
+**Choosing the right data structure is important. Knowing how to implement and use that data structure is equally important.**
+
+This `keySet()` learning is something I can carry into future problems whenever I need to iterate through the keys of a HashMap.
+
+---
+
+## 5. Extracting the Bulbs That Remain ON
+
+With the iteration issue resolved, the remaining task was straightforward.
 
 I traversed the HashMap keys and checked their corresponding frequencies.
 
@@ -170,7 +262,7 @@ That completed the solution.
 
 ---
 
-## 5. Accepted Solution
+## 6. Accepted Solution
 
 After implementing the frequency-based approach and sorting the result, the solution was accepted.
 
@@ -184,39 +276,61 @@ That completely eliminated the need to simulate every toggle.
 
 ---
 
-## 6. The Bigger Realization
+## 7. The Bigger Realization: Learning Compounds
 
 While reviewing my solution, I realized something important about the way I approached this problem.
-
-I didn't choose HashMap simply because it was a commonly used data structure.
-
-I chose it because of the information I needed.
 
 My reasoning was:
 
 ```text
 Observe Toggle Behaviour
-          ↓
+         ↓
 Identify Odd/Even Pattern
-          ↓
+         ↓
 Need Frequency of Each Element
-          ↓
+         ↓
+Remember Previous HashMap Learning
+         ↓
 Choose HashMap
-          ↓
+         ↓
 Count Occurrences
-          ↓
+         ↓
+Discover the Iteration Limitation
+         ↓
+Learn keySet()
+         ↓
 Extract Odd-Frequency Elements
-          ↓
+         ↓
 Sort the Result
 ```
 
-The data structure selection came from understanding the problem.
+There are two learning connections here.
 
-Not the other way around.
+**The first learning helped me make today's decision.**
+
+Previously, AI had helped me understand when HashMap is useful: when frequency counting is required.
+
+Today, I applied that knowledge myself.
+
+I recognized the frequency requirement and selected HashMap without needing AI to make that decision for me.
+
+**The second learning will help me in future implementations.**
+
+Today, I discovered that I cannot directly iterate through a HashMap using an enhanced `for-each` loop.
+
+By asking one focused question, I learned about `keySet()` and how to use it.
+
+Whenever I need to iterate through the keys of a HashMap in a future problem, I can apply this knowledge.
+
+One earlier learning helped me choose the data structure today.
+
+One new learning will help me implement it better tomorrow.
+
+That's how learning should build upon itself.
 
 ---
 
-## 7. Exploring Another Approach
+## 8. Exploring Another Approach
 
 After solving the problem using HashMap, I explored whether the same observation could be represented differently.
 
@@ -255,11 +369,11 @@ Both approaches have the same asymptotic time complexity.
 
 However, HashSet represents the actual requirement more directly because I only need to track frequency parity, not the complete frequency.
 
-This was a useful reminder that choosing an appropriate data structure is itself an important part of DSA.
+This was another useful reminder that choosing an appropriate data structure is itself an important part of DSA.
 
 ---
 
-## 8. Complexity Analysis
+## 9. Complexity Analysis
 
 Let:
 
@@ -295,38 +409,56 @@ O(n log n)
 O(k)
 ```
 
-The HashMap stores at most `k` unique bulb entries. The sorting operation also requires auxiliary space.
+The HashMap stores at most `k` unique bulb entries. The sorting operation may also require additional temporary space.
 
 ---
 
-## 9. Takeaway
+## 10. Takeaway: Learn, Understand, Leverage AI
 
-This problem taught me two important things.
+This problem reminded me of something I strongly believe in:
 
-The first is about identifying mathematical properties.
+**Learn. Understand. Leverage AI.**
 
-Instead of repeatedly simulating ON/OFF transitions, I recognized that the final state depends entirely on frequency parity.
+I had already learned from AI that HashMap is useful when frequency counting is required.
 
-The second is about choosing the right data structure.
+That knowledge helped me independently choose HashMap for this problem.
 
-I needed frequency information, so I initially chose HashMap.
+Then, when I encountered an implementation issue, I didn't ask AI to solve the problem for me.
 
-Later, I realized HashSet could represent the same odd/even behaviour without maintaining complete frequency counts.
+I asked:
 
-Both approaches were valid, but the reasoning behind choosing them was what mattered.
+> "Can HashMap be iterable?"
 
-One question I want to keep asking myself while solving DSA problems is:
+That one question helped me discover `keySet()`.
 
-> "What information do I actually need to solve this problem, and which data structure represents that information most naturally?"
+I didn't outsource my thinking.
 
-Sometimes, understanding what information is necessary is just as important as understanding the algorithm itself.
+I used AI to understand something I didn't know.
+
+And that's how I want to continue learning.
+
+As much as understanding how to solve a problem matters, knowing how to implement that solution matters too.
+
+Knowing the right data structure is one part.
+
+Knowing its methods, syntax, and capabilities is another.
+
+Both are important.
+
+I want to make my own observations, understand the problem, choose the appropriate data structure, and build the solution myself.
+
+When I encounter something unfamiliar, I can leverage AI to learn it.
+
+**Use AI to discover the unknown, not to think on your behalf.**
+
+Learn. Understand. Carry that knowledge forward.
 
 ---
 
 ## Resources
 
-- 📖 **LeetCode Problem:** https://leetcode.com/problems/toggle-light-bulbs/
-- 💻 **My Accepted Solution:** [Add your LeetCode submission URL]
+- **LeetCode Problem:** https://leetcode.com/problems/toggle-light-bulbs/
+- **My Accepted Solution:** https://leetcode.com/problems/toggle-light-bulbs/solutions/8664315/thinking-in-patterns-track-frequency-to-soa97/
 
 ---
 
